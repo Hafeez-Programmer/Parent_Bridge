@@ -1,0 +1,15 @@
+# Paths here are relative to the base directory (web/).
+[build]
+  command = "npm run build"
+  publish = "dist"
+
+[build.environment]
+  # The Supabase publishable (anon) key is public by design and is inlined
+  # into the browser bundle by Vite, so exclude it from secret scanning.
+  SECRETS_SCAN_OMIT_KEYS = "VITE_SUPABASE_PUBLISHABLE_KEY"
+
+# Single-page app: let React Router handle client-side routes.
+[[redirects]]
+  from = "/*"
+  to = "/index.html"
+  status = 200
