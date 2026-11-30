@@ -5,6 +5,7 @@ import {
   DataTable,
   Icon,
   PageHeader,
+  Pagination,
   SearchInput,
   SelectInput,
   TableBody,
@@ -235,48 +236,13 @@ export const AdminUsersPage: React.FC = () => {
         </TableBody>
       </DataTable>
 
-      <div className="flex items-center justify-between pt-gutter-sm">
-        <span className="font-body text-body-md text-light-on-surface-variant tabular-nums">
-          Showing {filteredUsers.length === 0 ? 0 : (currentPage - 1) * PAGE_SIZE + 1}-
-          {Math.min(currentPage * PAGE_SIZE, filteredUsers.length)} of {filteredUsers.length}
-        </span>
-        <nav
-          aria-label="Pagination"
-          className="flex items-center gap-gutter-xs font-body text-body-md tabular-nums"
-        >
-          <button
-            type="button"
-            onClick={() => setPage((p) => Math.max(1, p - 1))}
-            className="px-2.5 py-1 rounded border border-light-outline-variant bg-light-surface text-light-on-surface-variant hover:bg-light-surface-container-low"
-            aria-label="Previous page"
-          >
-            &lt;
-          </button>
-          {Array.from({ length: totalPages }, (_, i) => i + 1).map((n) => (
-            <button
-              key={n}
-              type="button"
-              onClick={() => setPage(n)}
-              aria-current={currentPage === n ? 'page' : undefined}
-              className={`px-3 py-1 rounded ${
-                currentPage === n
-                  ? 'bg-light-primary text-light-on-primary font-semibold'
-                  : 'border border-light-outline-variant bg-light-surface text-light-on-surface-variant hover:bg-light-surface-container-low'
-              }`}
-            >
-              {n}
-            </button>
-          ))}
-          <button
-            type="button"
-            onClick={() => setPage((p) => Math.min(totalPages, p + 1))}
-            className="px-2.5 py-1 rounded border border-light-outline-variant bg-light-surface text-light-on-surface-variant hover:bg-light-surface-container-low"
-            aria-label="Next page"
-          >
-            &gt;
-          </button>
-        </nav>
-      </div>
+      <Pagination
+        currentPage={currentPage}
+        totalPages={totalPages}
+        totalItems={filteredUsers.length}
+        pageSize={PAGE_SIZE}
+        onPageChange={setPage}
+      />
     </div>
   );
 };

@@ -17,3 +17,4 @@ export {
   ToggleSwitch,
 } from './FormFields';
 export { PageHeader } from './PageHeader';
+export { Pagination } from './Pagination';
