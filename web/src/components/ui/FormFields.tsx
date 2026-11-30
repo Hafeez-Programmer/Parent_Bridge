@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { useState } from 'react';
 import { Icon } from './Icon';
 
 interface TextInputProps extends React.InputHTMLAttributes<HTMLInputElement> {
@@ -11,29 +11,47 @@ export const TextInput: React.FC<TextInputProps> = ({
   label,
   icon,
   mono = false,
+  type = 'text',
   className = '',
   ...rest
-}) => (
-  <label className={`flex flex-col gap-gutter-xs ${className}`}>
-    <span className="font-body text-label-md text-light-on-surface-variant">{label}</span>
-    <div className="relative flex items-center">
-      {icon && (
-        <Icon
-          name={icon}
-          className="absolute left-3.5 text-light-on-surface-variant text-title-md pointer-events-none"
+}) => {
+  const [showPassword, setShowPassword] = useState(false);
+  const isPassword = type === 'password';
+  const inputType = isPassword && showPassword ? 'text' : type;
+
+  return (
+    <label className={`flex flex-col gap-gutter-xs ${className}`}>
+      <span className="font-body text-label-md text-light-on-surface-variant">{label}</span>
+      <div className="relative flex items-center">
+        {icon && (
+          <Icon
+            name={icon}
+            className="absolute left-3.5 text-light-on-surface-variant text-title-md pointer-events-none"
+          />
+        )}
+        <input
+          type={inputType}
+          className={`w-full rounded border border-light-outline-variant bg-light-surface ${
+            icon ? 'pl-11' : 'pl-3.5'
+          } ${isPassword ? 'pr-11' : 'pr-3.5'} py-2.5 ${
+            mono ? 'font-mono text-mono-md tabular-nums' : 'font-body text-body-md'
+          } text-light-on-surface placeholder:text-light-outline focus:border-light-primary focus:ring-1 focus:ring-light-primary`}
+          {...rest}
         />
-      )}
-      <input
-        className={`w-full rounded border border-light-outline-variant bg-light-surface ${
-          icon ? 'pl-11 pr-3.5' : 'px-3.5'
-        } py-2.5 ${
-          mono ? 'font-mono text-mono-md tabular-nums' : 'font-body text-body-md'
-        } text-light-on-surface placeholder:text-light-outline focus:border-light-primary focus:ring-1 focus:ring-light-primary`}
-        {...rest}
-      />
-    </div>
-  </label>
-);
+        {isPassword && (
+          <button
+            type="button"
+            onClick={() => setShowPassword((prev) => !prev)}
+            aria-label={showPassword ? 'Hide password' : 'Show password'}
+            className="absolute right-3 inline-flex items-center justify-center text-light-on-surface-variant hover:text-light-on-surface focus:outline-none"
+          >
+            <Icon name={showPassword ? 'visibility_off' : 'visibility'} className="text-title-md" />
+          </button>
+        )}
+      </div>
+    </label>
+  );
+};
 
 interface SelectInputProps extends React.SelectHTMLAttributes<HTMLSelectElement> {
   label?: string;

@@ -2,6 +2,7 @@ import React, { useEffect, useState } from 'react';
 import { Link, useNavigate, useSearchParams } from 'react-router-dom';
 import { Button, Icon, PageHeader, SelectInput, TextInput, ToggleSwitch } from '../../components/ui';
 import { supabase, type ClassRow, type DbUserRole } from '../../lib/supabase';
+import { validatePassword } from '../../lib/validation';
 
 export const AdminAddEditUserPage: React.FC = () => {
   const navigate = useNavigate();
@@ -94,6 +95,15 @@ export const AdminAddEditUserPage: React.FC = () => {
       return;
     }
 
+    if (password.trim()) {
+      const pwCheck = validatePassword(password);
+      if (!pwCheck.valid) {
+        setError(pwCheck.firstError);
+        setSaving(false);
+        return;
+      }
+    }
+
     // Create new user via Edge Function
     const { data, error: fnErr } = await supabase.functions.invoke('admin-create-user', {
       body: {
@@ -168,13 +178,34 @@ export const AdminAddEditUserPage: React.FC = () => {
           />
 
           {!isEdit && (
-            <TextInput
-              label="Initial password (optional — auto-generated if blank)"
-              type="password"
-              placeholder="Leave blank to generate temporary password"
-              value={password}
-              onChange={(e) => setPassword(e.target.value)}
-            />
+            <div className="flex flex-col gap-gutter-xs">
+              <TextInput
+                label="Initial password (optional — auto-generated if blank)"
+                type="password"
+                placeholder="6-15 chars: A-Z, a-z, 0-9, special char"
+                value={password}
+                maxLength={15}
+                onChange={(e) => setPassword(e.target.value)}
+              />
+              {password.length > 0 && (
+                <ul className="grid grid-cols-1 sm:grid-cols-2 gap-1 text-label-sm font-body pt-1">
+                  {validatePassword(password).checks.map((check) => (
+                    <li
+                      key={check.id}
+                      className={`flex items-center gap-1.5 ${
+                        check.met ? 'text-success' : 'text-light-error'
+                      }`}
+                    >
+                      <Icon
+                        name={check.met ? 'check_circle' : 'cancel'}
+                        className="text-body-md"
+                      />
+                      <span>{check.label}</span>
+                    </li>
+                  ))}
+                </ul>
+              )}
+            </div>
           )}
 
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-gutter-md">

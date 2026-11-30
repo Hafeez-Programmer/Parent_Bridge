@@ -2,6 +2,7 @@ import React, { useEffect, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { Button, Icon, TextInput } from '../components/ui';
 import { useAuth } from '../context/AuthContext';
+import { validatePassword } from '../lib/validation';
 
 const FEATURES = [
   'Instant attendance & absence alerts',
@@ -13,10 +14,13 @@ export const LoginPage: React.FC = () => {
   const navigate = useNavigate();
   const { signIn, sendPasswordReset, profile, loading: authLoading } = useAuth();
   const [email, setEmail] = useState('sara@school.edu');
-  const [password, setPassword] = useState('321');
+  const [password, setPassword] = useState('Teacher@123');
   const [submitting, setSubmitting] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [infoMessage, setInfoMessage] = useState<string | null>(null);
+  const [touchedPassword, setTouchedPassword] = useState(false);
+
+  const passwordValidation = validatePassword(password);
 
   useEffect(() => {
     if (!authLoading && profile) {
@@ -32,6 +36,13 @@ export const LoginPage: React.FC = () => {
     e.preventDefault();
     setError(null);
     setInfoMessage(null);
+    setTouchedPassword(true);
+
+    if (!passwordValidation.valid) {
+      setError(passwordValidation.firstError);
+      return;
+    }
+
     setSubmitting(true);
 
     const res = await signIn(email, password);
@@ -68,12 +79,13 @@ export const LoginPage: React.FC = () => {
   const fillDemo = (demoRole: 'admin' | 'teacher') => {
     setError(null);
     setInfoMessage(null);
+    setTouchedPassword(false);
     if (demoRole === 'admin') {
       setEmail('admin@school.edu');
-      setPassword('890');
+      setPassword('Admin@123');
     } else {
       setEmail('sara@school.edu');
-      setPassword('321');
+      setPassword('Teacher@123');
     }
   };
 
@@ -159,9 +171,33 @@ export const LoginPage: React.FC = () => {
               type="password"
               placeholder="Enter your password"
               value={password}
-              onChange={(e) => setPassword(e.target.value)}
+              minLength={6}
+              maxLength={15}
+              onChange={(e) => {
+                setPassword(e.target.value);
+                setTouchedPassword(true);
+              }}
               required
             />
+
+            {touchedPassword && (
+              <ul className="grid grid-cols-1 sm:grid-cols-2 gap-1 text-label-sm font-body">
+                {passwordValidation.checks.map((check) => (
+                  <li
+                    key={check.id}
+                    className={`flex items-center gap-1.5 ${
+                      check.met ? 'text-success' : 'text-light-error'
+                    }`}
+                  >
+                    <Icon
+                      name={check.met ? 'check_circle' : 'cancel'}
+                      className="text-body-md"
+                    />
+                    <span>{check.label}</span>
+                  </li>
+                ))}
+              </ul>
+            )}
 
             <div className="flex items-center justify-between text-label-md">
               <span className="font-body text-label-sm text-light-on-surface-variant">
