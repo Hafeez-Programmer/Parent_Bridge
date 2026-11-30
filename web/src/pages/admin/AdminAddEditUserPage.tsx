@@ -64,44 +64,39 @@ export const AdminAddEditUserPage: React.FC = () => {
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     setError(null);
-    setSaving(true);
-
-    if (isEdit && editId) {
-      const { error: updateErr } = await supabase
-        .from('profiles')
-        .update({
-          full_name: name.trim(),
-          role,
-          is_active: active,
-        })
-        .eq('id', editId);
-
-      if (updateErr) {
-        setError(updateErr.message);
-        setSaving(false);
-        return;
-      }
-
-      if (role === 'teacher') {
-        // Clear previous assignment for this teacher, then assign selected class if any
-        await supabase.from('classes').update({ teacher_id: null }).eq('teacher_id', editId);
-        if (classId) {
-          await supabase.from('classes').update({ teacher_id: editId }).eq('id', classId);
-        }
-      }
-
-      setSaving(false);
-      navigate('/admin/users');
-      return;
-    }
 
     if (password.trim()) {
       const pwCheck = validatePassword(password);
       if (!pwCheck.valid) {
         setError(pwCheck.firstError);
-        setSaving(false);
         return;
       }
+    }
+
+    setSaving(true);
+
+    if (isEdit && editId) {
+      const { data, error: fnErr } = await supabase.functions.invoke('admin-manage-user', {
+        body: {
+          action: 'update',
+          userId: editId,
+          email: email.trim(),
+          fullName: name.trim(),
+          role,
+          isActive: active,
+          classId: role === 'teacher' && classId ? classId : null,
+          password: password.trim() || undefined,
+        },
+      });
+
+      setSaving(false);
+      if (fnErr || data?.error) {
+        setError(data?.error || fnErr?.message || 'Failed to update user.');
+        return;
+      }
+
+      navigate('/admin/users');
+      return;
     }
 
     // Create new user via Edge Function
@@ -134,7 +129,7 @@ export const AdminAddEditUserPage: React.FC = () => {
     <div className="flex flex-col gap-gutter-lg">
       <PageHeader
         title={isEdit ? 'Edit User' : 'Add User'}
-        subtitle="Create or update a staff or parent account and assign class permissions."
+        subtitle="Create or update a staff or parent account, change email, and assign class permissions."
       />
 
       {error && (
@@ -173,40 +168,41 @@ export const AdminAddEditUserPage: React.FC = () => {
             placeholder="name@mail.com"
             value={email}
             onChange={(e) => setEmail(e.target.value)}
-            disabled={isEdit}
             required
           />
 
-          {!isEdit && (
-            <div className="flex flex-col gap-gutter-xs">
-              <TextInput
-                label="Initial password (optional — auto-generated if blank)"
-                type="password"
-                placeholder="6-15 chars: A-Z, a-z, 0-9, special char"
-                value={password}
-                maxLength={15}
-                onChange={(e) => setPassword(e.target.value)}
-              />
-              {password.length > 0 && (
-                <ul className="grid grid-cols-1 sm:grid-cols-2 gap-1 text-label-sm font-body pt-1">
-                  {validatePassword(password).checks.map((check) => (
-                    <li
-                      key={check.id}
-                      className={`flex items-center gap-1.5 ${
-                        check.met ? 'text-success' : 'text-light-error'
-                      }`}
-                    >
-                      <Icon
-                        name={check.met ? 'check_circle' : 'cancel'}
-                        className="text-body-md"
-                      />
-                      <span>{check.label}</span>
-                    </li>
-                  ))}
-                </ul>
-              )}
-            </div>
-          )}
+          <div className="flex flex-col gap-gutter-xs">
+            <TextInput
+              label={
+                isEdit
+                  ? 'New password (optional — leave blank to keep current)'
+                  : 'Initial password (optional — auto-generated if blank)'
+              }
+              type="password"
+              placeholder="6-15 chars: A-Z, a-z, 0-9, special char"
+              value={password}
+              maxLength={15}
+              onChange={(e) => setPassword(e.target.value)}
+            />
+            {password.length > 0 && (
+              <ul className="grid grid-cols-1 sm:grid-cols-2 gap-1 text-label-sm font-body pt-1">
+                {validatePassword(password).checks.map((check) => (
+                  <li
+                    key={check.id}
+                    className={`flex items-center gap-1.5 ${
+                      check.met ? 'text-success' : 'text-light-error'
+                    }`}
+                  >
+                    <Icon
+                      name={check.met ? 'check_circle' : 'cancel'}
+                      className="text-body-md"
+                    />
+                    <span>{check.label}</span>
+                  </li>
+                ))}
+              </ul>
+            )}
+          </div>
 
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-gutter-md">
             <SelectInput
@@ -255,7 +251,7 @@ export const AdminAddEditUserPage: React.FC = () => {
             <h2 className="font-headline text-title-md text-on-warning-container">How it works</h2>
           </div>
           <p className="font-body text-body-md text-on-warning-container text-pretty">
-            New accounts are provisioned in Supabase Auth with role-based access rules.
+            Accounts are synced directly with Supabase Auth, including email address changes and role permissions.
           </p>
           <p className="font-body text-body-md text-on-warning-container text-pretty">
             Parents link to their children in the mobile app using the student&apos;s link code and roll number.

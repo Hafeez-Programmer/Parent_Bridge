@@ -12,6 +12,7 @@ import {
   TableHeaderCell,
   TableRow,
 } from '../../components/ui';
+import { useAuth } from '../../context/AuthContext';
 import { supabase, type ProfileRow } from '../../lib/supabase';
 
 const PAGE_SIZE = 10;
@@ -21,8 +22,10 @@ function formatRole(role: ProfileRow['role']): string {
 }
 
 export const AdminUsersPage: React.FC = () => {
+  const { user: currentUser } = useAuth();
   const [users, setUsers] = useState<ProfileRow[]>([]);
   const [loading, setLoading] = useState(true);
+  const [busyId, setBusyId] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [search, setSearch] = useState('');
   const [roleFilter, setRoleFilter] = useState('All roles');
@@ -83,11 +86,34 @@ export const AdminUsersPage: React.FC = () => {
     setUsers((prev) => prev.map((u) => (u.id === user.id ? { ...u, is_active: nextActive } : u)));
   };
 
+  const handleDelete = async (user: ProfileRow) => {
+    if (!window.confirm(`Delete ${user.full_name} (${user.email})? This cannot be undone.`)) {
+      return;
+    }
+    setError(null);
+    setBusyId(user.id);
+
+    const { data, error: fnErr } = await supabase.functions.invoke('admin-manage-user', {
+      body: {
+        action: 'delete',
+        userId: user.id,
+      },
+    });
+
+    setBusyId(null);
+    if (fnErr || data?.error) {
+      setError(data?.error || fnErr?.message || 'Failed to delete user.');
+      return;
+    }
+
+    setUsers((prev) => prev.filter((u) => u.id !== user.id));
+  };
+
   return (
     <div className="flex flex-col gap-gutter-lg">
       <PageHeader
-        title="Users"
-        subtitle="Manage teacher, parent, and administrator accounts."
+        title="Users Management"
+        subtitle="Add, edit, delete, and update email addresses for teacher, parent, and admin accounts."
         actions={
           <Link
             to="/admin/users/new"
@@ -153,45 +179,58 @@ export const AdminUsersPage: React.FC = () => {
               </td>
             </TableRow>
           ) : (
-            paginatedUsers.map((user) => (
-              <TableRow key={user.id}>
-                <td className="px-4 py-3 font-body text-body-md text-light-on-surface">
-                  {user.full_name}
-                </td>
-                <td className="px-4 py-3 font-body text-body-md text-light-on-surface-variant">
-                  {user.email}
-                </td>
-                <td className="px-4 py-3 font-body text-body-md text-light-on-surface">
-                  {formatRole(user.role)}
-                </td>
-                <td className="px-4 py-3">
-                  <Badge variant={user.is_active ? 'success' : 'error'}>
-                    {user.is_active ? 'Active' : 'Inactive'}
-                  </Badge>
-                </td>
-                <td className="px-4 py-3">
-                  <div className="flex items-center gap-gutter-md">
-                    <Link
-                      to={`/admin/users/new?edit=${user.id}`}
-                      className="font-body text-label-lg text-light-primary hover:underline"
-                    >
-                      Edit
-                    </Link>
-                    {user.role !== 'admin' && (
-                      <button
-                        type="button"
-                        onClick={() => toggleStatus(user)}
-                        className={`font-body text-label-lg hover:underline ${
-                          user.is_active ? 'text-light-on-surface-variant' : 'text-light-secondary'
-                        }`}
+            paginatedUsers.map((user) => {
+              const isSelf = currentUser?.id === user.id;
+              return (
+                <TableRow key={user.id}>
+                  <td className="px-4 py-3 font-body text-body-md text-light-on-surface">
+                    {user.full_name}
+                  </td>
+                  <td className="px-4 py-3 font-body text-body-md text-light-on-surface-variant">
+                    {user.email}
+                  </td>
+                  <td className="px-4 py-3 font-body text-body-md text-light-on-surface">
+                    {formatRole(user.role)}
+                  </td>
+                  <td className="px-4 py-3">
+                    <Badge variant={user.is_active ? 'success' : 'error'}>
+                      {user.is_active ? 'Active' : 'Inactive'}
+                    </Badge>
+                  </td>
+                  <td className="px-4 py-3">
+                    <div className="flex items-center gap-gutter-md">
+                      <Link
+                        to={`/admin/users/new?edit=${user.id}`}
+                        className="font-body text-label-lg text-light-primary hover:underline"
                       >
-                        {user.is_active ? 'Deactivate' : 'Activate'}
-                      </button>
-                    )}
-                  </div>
-                </td>
-              </TableRow>
-            ))
+                        Edit
+                      </Link>
+                      {user.role !== 'admin' && (
+                        <button
+                          type="button"
+                          onClick={() => toggleStatus(user)}
+                          className={`font-body text-label-lg hover:underline ${
+                            user.is_active ? 'text-light-on-surface-variant' : 'text-light-secondary'
+                          }`}
+                        >
+                          {user.is_active ? 'Deactivate' : 'Activate'}
+                        </button>
+                      )}
+                      {!isSelf && (
+                        <button
+                          type="button"
+                          disabled={busyId === user.id}
+                          onClick={() => handleDelete(user)}
+                          className="font-body text-label-lg text-light-error hover:underline disabled:opacity-50"
+                        >
+                          {busyId === user.id ? 'Deleting...' : 'Delete'}
+                        </button>
+                      )}
+                    </div>
+                  </td>
+                </TableRow>
+              );
+            })
           )}
         </TableBody>
       </DataTable>
