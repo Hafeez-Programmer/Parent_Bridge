@@ -1,7 +1,5 @@
 # ParentBridge
 
-**Repository:** [https://github.com/Hafeez-Programmer/Parent_Bridge](https://github.com/Hafeez-Programmer/Parent_Bridge)
-
 **ParentBridge** is a cross-platform school-to-home communication and academic tracking system that connects **School Administrators**, **Teachers**, and **Parents** in real time. It pairs a **React + TypeScript** web portal for school staff with a **Flutter** mobile application for parents, backed by **Supabase** (PostgreSQL, Authentication, and real-time data access) and unified by a **Google Stitch** design system.
 
 ---
