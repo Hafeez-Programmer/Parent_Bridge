@@ -1,5 +1,7 @@
 # ParentBridge
 
+**Repository:** [https://github.com/Hafeez-Programmer/Parent_Bridge](https://github.com/Hafeez-Programmer/Parent_Bridge)
+
 **ParentBridge** is a cross-platform school-to-home communication and academic tracking system that connects **School Administrators**, **Teachers**, and **Parents** in real time. It pairs a **React + TypeScript** web portal for school staff with a **Flutter** mobile application for parents, backed by **Supabase** (PostgreSQL, Authentication, and real-time data access) and unified by a **Google Stitch** design system.
 
 ---
@@ -258,7 +260,11 @@ All screenshots below are rendered directly from the **Google Stitch** UI specif
 
 ### Prerequisites
 
-- **Git**
+- **Git** — Clone the repository:
+  ```bash
+  git clone https://github.com/Hafeez-Programmer/Parent_Bridge.git
+  cd Parent_Bridge
+  ```
 - **Node.js** (v20+ LTS recommended) & **npm** — for the React web dashboard
 - **Flutter SDK** (with **Dart SDK `^3.13.4`**) — for the Flutter mobile app
 - **Android Studio / Xcode / Chrome** — for running the Flutter app on an emulator, physical device, or web
