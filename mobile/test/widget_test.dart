@@ -5,6 +5,7 @@ import 'package:parent_bridge/models/parent_bridge_models.dart';
 import 'package:parent_bridge/navigation/app_router.dart';
 import 'package:parent_bridge/services/supabase_repository.dart';
 import 'package:parent_bridge/state/app_state.dart';
+import 'package:parent_bridge/utils/password_validator.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 
 class _FakeSupabaseRepository extends SupabaseRepository {
@@ -65,7 +66,7 @@ void main() {
     expect(find.text('ParentBridge'), findsOneWidget);
     expect(find.text('Parent Portal'), findsOneWidget);
 
-    await tester.enterText(find.byType(TextFormField).last, 'password123');
+    await tester.enterText(find.byType(TextFormField).last, 'Password@1');
     await tester.tap(find.text('Login'));
     await tester.pumpAndSettle();
 
@@ -93,5 +94,48 @@ void main() {
 
     expect(appState.isDarkMode, isTrue);
     expect(find.byIcon(Icons.light_mode_outlined), findsOneWidget);
+  });
+
+  test('validatePassword enforces length, upper, lower, number, and special char', () {
+    expect(validatePassword('Ab1!').valid, isFalse); // too short (< 6)
+    expect(validatePassword('Abcdefgh1234567!').valid, isFalse); // too long (> 15)
+    expect(validatePassword('abcdef1!').valid, isFalse); // no uppercase
+    expect(validatePassword('ABCDEF1!').valid, isFalse); // no lowercase
+    expect(validatePassword('Abcdefg!').valid, isFalse); // no number
+    expect(validatePassword('Abcdef12').valid, isFalse); // no special char
+    expect(validatePassword('Parent@123').valid, isTrue);
+  });
+
+  testWidgets('Password field toggles visibility and validates input',
+      (WidgetTester tester) async {
+    final appState = AppState(repository: _FakeSupabaseRepository());
+
+    await tester.pumpWidget(
+      ParentBridgeApp(
+        appState: appState,
+        initialRoute: AppRoutes.login,
+      ),
+    );
+    await tester.pumpAndSettle();
+
+    // Initially obscured with show-password icon
+    final passwordFieldFinder = find.byType(TextField).last;
+    expect(tester.widget<TextField>(passwordFieldFinder).obscureText, isTrue);
+    expect(find.byIcon(Icons.visibility_outlined), findsOneWidget);
+
+    // Toggle show password
+    await tester.tap(find.byIcon(Icons.visibility_outlined));
+    await tester.pumpAndSettle();
+    expect(tester.widget<TextField>(passwordFieldFinder).obscureText, isFalse);
+    expect(find.byIcon(Icons.visibility_off_outlined), findsOneWidget);
+
+    // Enter weak password and tap Login -> stays on LoginScreen with checklist
+    await tester.enterText(find.byType(TextFormField).last, 'weak');
+    await tester.tap(find.text('Login'));
+    await tester.pumpAndSettle();
+
+    expect(find.text('Parent Portal'), findsOneWidget);
+    expect(find.text('6–15 characters'), findsOneWidget);
+    expect(find.text('At least 1 uppercase letter (A-Z)'), findsOneWidget);
   });
 }

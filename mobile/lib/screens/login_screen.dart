@@ -4,6 +4,7 @@ import '../state/app_state_scope.dart';
 import '../theme/app_colors.dart';
 import '../theme/app_theme.dart';
 import '../theme/app_typography.dart';
+import '../utils/password_validator.dart';
 import '../widgets/pb_widgets.dart';
 
 class LoginScreen extends StatefulWidget {
@@ -17,6 +18,7 @@ class _LoginScreenState extends State<LoginScreen> {
   final _formKey = GlobalKey<FormState>();
   final _emailController = TextEditingController(text: 'nadia@mail.com');
   final _passwordController = TextEditingController();
+  bool _touchedPassword = false;
 
   @override
   void dispose() {
@@ -26,6 +28,7 @@ class _LoginScreenState extends State<LoginScreen> {
   }
 
   Future<void> _handleLogin() async {
+    setState(() => _touchedPassword = true);
     if (!(_formKey.currentState?.validate() ?? false)) return;
 
     final state = AppStateScope.of(context);
@@ -156,9 +159,15 @@ class _LoginScreenState extends State<LoginScreen> {
                             hintText: 'Enter your password',
                             leadingIcon: Icons.lock_outline,
                             obscureText: true,
-                            validator: (v) =>
-                                (v == null || v.isEmpty) ? 'Enter your password' : null,
+                            onChanged: (_) => setState(() => _touchedPassword = true),
+                            validator: validatePasswordFormField,
                           ),
+                          if (_touchedPassword) ...[
+                            const SizedBox(height: AppSpacing.sm),
+                            _PasswordChecklist(
+                              checks: validatePassword(_passwordController.text).checks,
+                            ),
+                          ],
                           const SizedBox(height: AppSpacing.md),
                           PbButton(
                             label: state.isLoading ? 'Signing in...' : 'Login',
@@ -210,6 +219,45 @@ class _LoginScreenState extends State<LoginScreen> {
           ),
         ),
       ),
+    );
+  }
+}
+
+class _PasswordChecklist extends StatelessWidget {
+  const _PasswordChecklist({required this.checks});
+
+  final List<PasswordCheck> checks;
+
+  @override
+  Widget build(BuildContext context) {
+    final colors = AppColors.of(context);
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: checks
+          .map(
+            (check) => Padding(
+              padding: const EdgeInsets.only(bottom: 2),
+              child: Row(
+                children: [
+                  Icon(
+                    check.met ? Icons.check_circle_outline : Icons.cancel_outlined,
+                    size: 16,
+                    color: check.met ? colors.success : colors.error,
+                  ),
+                  const SizedBox(width: AppSpacing.xs),
+                  Expanded(
+                    child: Text(
+                      check.label,
+                      style: AppTypography.labelSm(
+                        color: check.met ? colors.success : colors.error,
+                      ),
+                    ),
+                  ),
+                ],
+              ),
+            ),
+          )
+          .toList(),
     );
   }
 }
