@@ -11,13 +11,14 @@ class AttendanceScreen extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final state = AppStateScope.of(context);
+    final colors = AppColors.of(context);
     final child = state.activeChild;
 
     if (child == null) {
       return Center(
         child: Text(
           'Link a child to view attendance.',
-          style: AppTypography.bodyMd(color: AppColors.lightOnSurfaceVariant),
+          style: AppTypography.bodyMd(color: colors.onSurfaceVariant),
         ),
       );
     }
@@ -29,18 +30,18 @@ class AttendanceScreen extends StatelessWidget {
         children: [
           // Monthly Attendance Hero Card
           PbCard(
-            backgroundColor: AppColors.lightPrimaryContainer,
+            backgroundColor: colors.primaryContainer,
             padding: const EdgeInsets.all(AppSpacing.lg),
             child: Column(
               children: [
                 Text(
                   '${child.attendancePercent}%',
-                  style: AppTypography.displayMdMobile(color: AppColors.lightOnPrimaryContainer),
+                  style: AppTypography.displayMdMobile(color: colors.onPrimaryContainer),
                 ),
                 const SizedBox(height: AppSpacing.xs),
                 Text(
                   'Attendance · ${child.name}',
-                  style: AppTypography.bodyMd(color: AppColors.lightOnPrimaryContainer),
+                  style: AppTypography.bodyMd(color: colors.onPrimaryContainer),
                 ),
               ],
             ),
@@ -54,8 +55,8 @@ class AttendanceScreen extends StatelessWidget {
                 child: _BreakdownTile(
                   count: child.presentCount,
                   label: 'Present',
-                  backgroundColor: AppColors.successContainer,
-                  textColor: AppColors.onSuccessContainer,
+                  backgroundColor: colors.successContainer,
+                  textColor: colors.onSuccessContainer,
                 ),
               ),
               const SizedBox(width: AppSpacing.sm),
@@ -63,8 +64,8 @@ class AttendanceScreen extends StatelessWidget {
                 child: _BreakdownTile(
                   count: child.absentCount,
                   label: 'Absent',
-                  backgroundColor: AppColors.lightErrorContainer,
-                  textColor: AppColors.lightOnErrorContainer,
+                  backgroundColor: colors.errorContainer,
+                  textColor: colors.onErrorContainer,
                 ),
               ),
               const SizedBox(width: AppSpacing.sm),
@@ -72,8 +73,8 @@ class AttendanceScreen extends StatelessWidget {
                 child: _BreakdownTile(
                   count: child.lateCount,
                   label: 'Late',
-                  backgroundColor: AppColors.warningContainer,
-                  textColor: AppColors.onWarningContainer,
+                  backgroundColor: colors.warningContainer,
+                  textColor: colors.onWarningContainer,
                 ),
               ),
             ],
@@ -83,14 +84,14 @@ class AttendanceScreen extends StatelessWidget {
           // Recent Days
           Text(
             'Recent days',
-            style: AppTypography.titleLg(color: AppColors.lightOnSurface),
+            style: AppTypography.titleLg(color: colors.onSurface),
           ),
           const SizedBox(height: AppSpacing.sm),
           if (child.recentDays.isEmpty)
             PbCard(
               child: Text(
                 'No attendance records yet.',
-                style: AppTypography.bodyMd(color: AppColors.lightOnSurfaceVariant),
+                style: AppTypography.bodyMd(color: colors.onSurfaceVariant),
               ),
             )
           else
@@ -104,7 +105,7 @@ class AttendanceScreen extends StatelessWidget {
                       Text(
                         day.dateLabel,
                         style: AppTypography.titleMd(
-                          color: AppColors.lightOnSurface,
+                          color: colors.onSurface,
                           tabular: day.tabular,
                         ),
                       ),

@@ -20,13 +20,14 @@ class _ResultsScreenState extends State<ResultsScreen> {
   @override
   Widget build(BuildContext context) {
     final state = AppStateScope.of(context);
+    final colors = AppColors.of(context);
     final child = state.activeChild;
 
     if (child == null) {
       return Center(
         child: Text(
           'Link a child to view results.',
-          style: AppTypography.bodyMd(color: AppColors.lightOnSurfaceVariant),
+          style: AppTypography.bodyMd(color: colors.onSurfaceVariant),
         ),
       );
     }
@@ -40,7 +41,7 @@ class _ResultsScreenState extends State<ResultsScreen> {
             PbCard(
               child: Text(
                 'No published exam results yet for ${child.name}.',
-                style: AppTypography.bodyMd(color: AppColors.lightOnSurfaceVariant),
+                style: AppTypography.bodyMd(color: colors.onSurfaceVariant),
               ),
             ),
           ],
@@ -102,12 +103,12 @@ class _ResultsScreenState extends State<ResultsScreen> {
                   children: [
                     Text(
                       subj.subject,
-                      style: AppTypography.titleMd(color: AppColors.lightOnSurface),
+                      style: AppTypography.titleMd(color: colors.onSurface),
                     ),
                     Text(
                       '${subj.obtained}/${subj.total}',
                       style: AppTypography.labelLg(
-                        color: AppColors.lightOnSurface,
+                        color: colors.onSurface,
                         tabular: true,
                       ),
                     ),
@@ -120,7 +121,7 @@ class _ResultsScreenState extends State<ResultsScreen> {
 
           // Total Summary Card
           PbCard(
-            backgroundColor: AppColors.lightPrimaryContainer,
+            backgroundColor: colors.primaryContainer,
             onTap: () => Navigator.of(context).pushNamed(
               AppRoutes.resultDetail,
               arguments: exam,
@@ -134,7 +135,7 @@ class _ResultsScreenState extends State<ResultsScreen> {
                       Text(
                         'Total ${exam.totalObtained}/${exam.totalMax} · Grade ${exam.grade}',
                         style: AppTypography.titleMd(
-                          color: AppColors.lightOnPrimaryContainer,
+                          color: colors.onPrimaryContainer,
                           tabular: true,
                         ),
                       ),
@@ -142,13 +143,13 @@ class _ResultsScreenState extends State<ResultsScreen> {
                       Text(
                         'Tap for breakdown & report',
                         style: AppTypography.labelSm(
-                          color: AppColors.lightOnPrimaryContainer.withValues(alpha: 0.8),
+                          color: colors.onPrimaryContainer.withValues(alpha: 0.8),
                         ),
                       ),
                     ],
                   ),
                 ),
-                const Icon(Icons.chevron_right, color: AppColors.lightOnPrimaryContainer),
+                Icon(Icons.chevron_right, color: colors.onPrimaryContainer),
               ],
             ),
           ),
@@ -171,19 +172,21 @@ class _FilterDropdown extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final colors = AppColors.of(context);
     return Container(
       height: 44,
       padding: const EdgeInsets.symmetric(horizontal: AppSpacing.md),
       decoration: BoxDecoration(
-        color: AppColors.lightSurface,
+        color: colors.surface,
         borderRadius: BorderRadius.circular(AppRadii.base),
-        border: Border.all(color: AppColors.lightOutlineVariant),
+        border: Border.all(color: colors.outlineVariant),
       ),
       child: DropdownButtonHideUnderline(
         child: DropdownButton<String>(
           value: items.contains(value) ? value : items.first,
           isExpanded: true,
-          style: AppTypography.labelMd(color: AppColors.lightOnSurface),
+          dropdownColor: colors.surface,
+          style: AppTypography.labelMd(color: colors.onSurface),
           items: items
               .map((item) => DropdownMenuItem(value: item, child: Text(item)))
               .toList(),

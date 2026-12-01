@@ -55,12 +55,19 @@ class _ParentBridgeAppState extends State<ParentBridgeApp> {
 
     return AppStateScope(
       state: _appState,
-      child: MaterialApp(
-        title: 'ParentBridge',
-        debugShowCheckedModeBanner: false,
-        theme: AppTheme.light,
-        initialRoute: route,
-        onGenerateRoute: AppRouter.onGenerateRoute,
+      child: ListenableBuilder(
+        listenable: _appState,
+        builder: (context, _) {
+          return MaterialApp(
+            title: 'ParentBridge',
+            debugShowCheckedModeBanner: false,
+            theme: AppTheme.light,
+            darkTheme: AppTheme.dark,
+            themeMode: _appState.themeMode,
+            initialRoute: route,
+            onGenerateRoute: AppRouter.onGenerateRoute,
+          );
+        },
       ),
     );
   }

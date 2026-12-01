@@ -82,9 +82,11 @@ class _MainShellScreenState extends State<MainShellScreen> {
 
   @override
   Widget build(BuildContext context) {
+    final colors = AppColors.of(context);
     return Scaffold(
       appBar: PbAppBar(
         title: _titles[_currentIndex],
+        showThemeToggle: true,
         onSettingsPressed: () => Navigator.of(context).pushNamed(AppRoutes.settings),
       ),
       body: IndexedStack(
@@ -97,22 +99,22 @@ class _MainShellScreenState extends State<MainShellScreen> {
         ],
       ),
       bottomNavigationBar: Container(
-        decoration: const BoxDecoration(
-          color: AppColors.lightSurface,
+        decoration: BoxDecoration(
+          color: colors.surface,
           border: Border(
-            top: BorderSide(color: AppColors.lightOutlineVariant),
+            top: BorderSide(color: colors.outlineVariant),
           ),
         ),
         child: BottomNavigationBar(
           currentIndex: _currentIndex,
           onTap: _setTab,
           type: BottomNavigationBarType.fixed,
-          backgroundColor: AppColors.lightSurface,
+          backgroundColor: colors.surface,
           elevation: 0,
-          selectedItemColor: AppColors.lightSecondary,
-          unselectedItemColor: AppColors.lightOnSurfaceVariant,
-          selectedLabelStyle: AppTypography.labelSm(color: AppColors.lightSecondary),
-          unselectedLabelStyle: AppTypography.labelSm(color: AppColors.lightOnSurfaceVariant),
+          selectedItemColor: colors.secondary,
+          unselectedItemColor: colors.onSurfaceVariant,
+          selectedLabelStyle: AppTypography.labelSm(color: colors.secondary),
+          unselectedLabelStyle: AppTypography.labelSm(color: colors.onSurfaceVariant),
           items: const [
             BottomNavigationBarItem(
               icon: Icon(Icons.home_outlined),

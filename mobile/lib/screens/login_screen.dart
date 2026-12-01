@@ -69,9 +69,14 @@ class _LoginScreenState extends State<LoginScreen> {
   @override
   Widget build(BuildContext context) {
     final state = AppStateScope.of(context);
+    final colors = AppColors.of(context);
 
     return Scaffold(
-      appBar: const PbAppBar(title: 'ParentBridge', centerTitle: true),
+      appBar: const PbAppBar(
+        title: 'ParentBridge',
+        centerTitle: true,
+        showThemeToggle: true,
+      ),
       body: SafeArea(
         child: Center(
           child: SingleChildScrollView(
@@ -89,15 +94,15 @@ class _LoginScreenState extends State<LoginScreen> {
                       width: 80,
                       height: 80,
                       decoration: BoxDecoration(
-                        color: AppColors.lightPrimaryContainer,
+                        color: colors.primaryContainer,
                         shape: BoxShape.circle,
-                        border: Border.all(color: AppColors.lightPrimary, width: 2),
+                        border: Border.all(color: colors.primary, width: 2),
                       ),
                       alignment: Alignment.center,
                       child: Text(
                         'PB',
                         style: AppTypography.headlineLg(
-                          color: AppColors.lightOnPrimaryContainer,
+                          color: colors.onPrimaryContainer,
                           tabular: false,
                         ),
                       ),
@@ -107,23 +112,23 @@ class _LoginScreenState extends State<LoginScreen> {
                   Text(
                     'Parent Portal',
                     textAlign: TextAlign.center,
-                    style: AppTypography.headlineMd(color: AppColors.lightOnSurface),
+                    style: AppTypography.headlineMd(color: colors.onSurface),
                   ),
                   const SizedBox(height: AppSpacing.xs),
                   Text(
                     'Track attendance, exam results, and school notices.',
                     textAlign: TextAlign.center,
-                    style: AppTypography.bodyMd(color: AppColors.lightOnSurfaceVariant),
+                    style: AppTypography.bodyMd(color: colors.onSurfaceVariant),
                   ),
                   const SizedBox(height: AppSpacing.lg),
                   if (state.errorMessage != null) ...[
                     PbCard(
-                      backgroundColor: AppColors.lightErrorContainer,
-                      borderColor: AppColors.lightError,
+                      backgroundColor: colors.errorContainer,
+                      borderColor: colors.error,
                       padding: const EdgeInsets.all(AppSpacing.md),
                       child: Text(
                         state.errorMessage!,
-                        style: AppTypography.bodyMd(color: AppColors.lightOnErrorContainer),
+                        style: AppTypography.bodyMd(color: colors.onErrorContainer),
                       ),
                     ),
                     const SizedBox(height: AppSpacing.md),
@@ -168,7 +173,7 @@ class _LoginScreenState extends State<LoginScreen> {
                     onPressed: _handleForgotPassword,
                     child: Text(
                       'Forgot password?',
-                      style: AppTypography.labelLg(color: AppColors.lightPrimary),
+                      style: AppTypography.labelLg(color: colors.primary),
                     ),
                   ),
                   TextButton(
@@ -185,14 +190,14 @@ class _LoginScreenState extends State<LoginScreen> {
                     },
                     child: RichText(
                       text: TextSpan(
-                        style: AppTypography.bodyMd(color: AppColors.lightOnSurfaceVariant),
+                        style: AppTypography.bodyMd(color: colors.onSurfaceVariant),
                         children: [
                           const TextSpan(text: 'First time? '),
                           TextSpan(
                             text: 'Link your child',
-                            style: AppTypography.labelLg(color: AppColors.lightSecondary).copyWith(
+                            style: AppTypography.labelLg(color: colors.secondary).copyWith(
                               decoration: TextDecoration.underline,
-                              decorationColor: AppColors.lightSecondary,
+                              decorationColor: colors.secondary,
                             ),
                           ),
                         ],

@@ -12,6 +12,7 @@ class AnnouncementDetailScreen extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final colors = AppColors.of(context);
     return Scaffold(
       appBar: const PbAppBar(title: 'Announcement', showBackButton: true),
       body: SafeArea(
@@ -20,7 +21,7 @@ class AnnouncementDetailScreen extends StatelessWidget {
           children: [
             Text(
               announcement.title,
-              style: AppTypography.headlineMd(color: AppColors.lightOnSurface),
+              style: AppTypography.headlineMd(color: colors.onSurface),
             ),
             const SizedBox(height: AppSpacing.sm),
             Wrap(
@@ -31,7 +32,7 @@ class AnnouncementDetailScreen extends StatelessWidget {
                 Text(
                   announcement.postedAt,
                   style: AppTypography.labelSm(
-                    color: AppColors.lightOnSurfaceVariant,
+                    color: colors.onSurfaceVariant,
                     tabular: true,
                   ),
                 ),
@@ -47,8 +48,8 @@ class AnnouncementDetailScreen extends StatelessWidget {
                     Text(
                       announcement.paragraphs[i],
                       style: i == 0
-                          ? AppTypography.bodyLg(color: AppColors.lightOnSurface)
-                          : AppTypography.bodyMd(color: AppColors.lightOnSurfaceVariant),
+                          ? AppTypography.bodyLg(color: colors.onSurface)
+                          : AppTypography.bodyMd(color: colors.onSurfaceVariant),
                     ),
                     if (i < announcement.paragraphs.length - 1)
                       const SizedBox(height: AppSpacing.md),
@@ -58,7 +59,7 @@ class AnnouncementDetailScreen extends StatelessWidget {
             ),
             const SizedBox(height: AppSpacing.lg),
             PbCard(
-              backgroundColor: AppColors.lightSurfaceContainerLow,
+              backgroundColor: colors.surfaceContainerLow,
               padding: const EdgeInsets.symmetric(
                 horizontal: AppSpacing.md,
                 vertical: AppSpacing.sm + 4,
@@ -68,12 +69,12 @@ class AnnouncementDetailScreen extends StatelessWidget {
                 children: [
                   Text(
                     'Posted by: ${announcement.postedBy}',
-                    style: AppTypography.labelMd(color: AppColors.lightOnSurfaceVariant),
+                    style: AppTypography.labelMd(color: colors.onSurfaceVariant),
                   ),
-                  const Icon(
+                  Icon(
                     Icons.verified_user_outlined,
                     size: 20,
-                    color: AppColors.lightOnSurfaceVariant,
+                    color: colors.onSurfaceVariant,
                   ),
                 ],
               ),

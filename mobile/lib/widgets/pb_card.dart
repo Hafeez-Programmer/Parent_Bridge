@@ -7,28 +7,32 @@ class PbCard extends StatelessWidget {
     super.key,
     required this.child,
     this.padding = const EdgeInsets.all(AppSpacing.md),
-    this.backgroundColor = AppColors.lightSurface,
-    this.borderColor = AppColors.lightOutlineVariant,
+    this.backgroundColor,
+    this.borderColor,
     this.borderWidth = 1,
     this.onTap,
   });
 
   final Widget child;
   final EdgeInsetsGeometry padding;
-  final Color backgroundColor;
-  final Color borderColor;
+  final Color? backgroundColor;
+  final Color? borderColor;
   final double borderWidth;
   final VoidCallback? onTap;
 
   @override
   Widget build(BuildContext context) {
+    final colors = AppColors.of(context);
     final borderRadius = BorderRadius.circular(AppRadii.md);
 
     return Material(
-      color: backgroundColor,
+      color: backgroundColor ?? colors.surface,
       shape: RoundedRectangleBorder(
         borderRadius: borderRadius,
-        side: BorderSide(color: borderColor, width: borderWidth),
+        side: BorderSide(
+          color: borderColor ?? colors.outlineVariant,
+          width: borderWidth,
+        ),
       ),
       child: InkWell(
         onTap: onTap,

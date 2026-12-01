@@ -2,6 +2,7 @@ import React, { useState } from 'react';
 import { NavLink, Outlet, useNavigate } from 'react-router-dom';
 import { Badge, Icon } from '../ui';
 import { useAuth } from '../../context/AuthContext';
+import { useTheme } from '../../context/ThemeContext';
 
 export interface NavItem {
   to: string;
@@ -25,6 +26,7 @@ function getInitials(name: string): string {
 export const DashboardLayout: React.FC<DashboardLayoutProps> = ({ portal, navItems }) => {
   const [mobileNavOpen, setMobileNavOpen] = useState(false);
   const { profile, signOut } = useAuth();
+  const { isDark, toggleTheme } = useTheme();
   const navigate = useNavigate();
   const isAdmin = portal === 'admin';
 
@@ -58,6 +60,15 @@ export const DashboardLayout: React.FC<DashboardLayoutProps> = ({ portal, navIte
         </div>
 
         <div className="flex items-center gap-gutter-md">
+          <button
+            type="button"
+            onClick={toggleTheme}
+            className="inline-flex items-center justify-center w-9 h-9 rounded border border-light-outline-variant text-light-on-surface-variant hover:bg-light-surface-container-low transition-colors duration-state-change"
+            aria-label={isDark ? 'Switch to light mode' : 'Switch to dark mode'}
+            title={isDark ? 'Switch to light mode' : 'Switch to dark mode'}
+          >
+            <Icon name={isDark ? 'light_mode' : 'dark_mode'} className="text-title-lg" />
+          </button>
           <div className="flex items-center gap-gutter-sm">
             <div
               className={`w-8 h-8 rounded-full flex items-center justify-center font-body text-label-md ${

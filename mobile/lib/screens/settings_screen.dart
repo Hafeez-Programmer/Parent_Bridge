@@ -12,6 +12,7 @@ class SettingsScreen extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final state = AppStateScope.of(context);
+    final colors = AppColors.of(context);
     final profile = state.profile;
     final parentName = profile?.fullName ?? 'Parent';
     final parentEmail = profile?.email ?? '';
@@ -30,14 +31,14 @@ class SettingsScreen extends StatelessWidget {
                     width: 48,
                     height: 48,
                     decoration: BoxDecoration(
-                      color: AppColors.lightPrimaryContainer,
+                      color: colors.primaryContainer,
                       shape: BoxShape.circle,
-                      border: Border.all(color: AppColors.lightPrimary),
+                      border: Border.all(color: colors.primary),
                     ),
                     alignment: Alignment.center,
                     child: Text(
                       profile?.initial ?? 'P',
-                      style: AppTypography.headlineMd(color: AppColors.lightOnPrimaryContainer),
+                      style: AppTypography.headlineMd(color: colors.onPrimaryContainer),
                     ),
                   ),
                   const SizedBox(width: AppSpacing.md),
@@ -47,18 +48,26 @@ class SettingsScreen extends StatelessWidget {
                       children: [
                         Text(
                           parentName,
-                          style: AppTypography.titleMd(color: AppColors.lightOnSurface),
+                          style: AppTypography.titleMd(color: colors.onSurface),
                         ),
                         if (parentEmail.isNotEmpty)
                           Text(
                             parentEmail,
-                            style: AppTypography.bodyMd(color: AppColors.lightOnSurfaceVariant),
+                            style: AppTypography.bodyMd(color: colors.onSurfaceVariant),
                           ),
                       ],
                     ),
                   ),
                 ],
               ),
+            ),
+            const SizedBox(height: AppSpacing.lg),
+
+            // Appearance Toggle
+            _ToggleRow(
+              label: 'Dark mode',
+              value: state.isDarkMode,
+              onChanged: state.setDarkMode,
             ),
             const SizedBox(height: AppSpacing.lg),
 
@@ -138,6 +147,7 @@ class _ToggleRow extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final colors = AppColors.of(context);
     return PbCard(
       padding: const EdgeInsets.symmetric(
         horizontal: AppSpacing.md,
@@ -148,13 +158,13 @@ class _ToggleRow extends StatelessWidget {
         children: [
           Text(
             label,
-            style: AppTypography.titleMd(color: AppColors.lightOnSurface),
+            style: AppTypography.titleMd(color: colors.onSurface),
           ),
           Switch(
             value: value,
             onChanged: onChanged,
-            activeTrackColor: AppColors.lightSecondary,
-            activeThumbColor: AppColors.lightOnSecondary,
+            activeTrackColor: colors.secondary,
+            activeThumbColor: colors.onSecondary,
           ),
         ],
       ),
@@ -173,6 +183,7 @@ class _SettingsActionRow extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final colors = AppColors.of(context);
     return PbCard(
       onTap: onTap,
       padding: const EdgeInsets.symmetric(
@@ -184,9 +195,9 @@ class _SettingsActionRow extends StatelessWidget {
         children: [
           Text(
             label,
-            style: AppTypography.titleMd(color: AppColors.lightOnSurface),
+            style: AppTypography.titleMd(color: colors.onSurface),
           ),
-          const Icon(Icons.chevron_right, color: AppColors.lightOnSurfaceVariant),
+          Icon(Icons.chevron_right, color: colors.onSurfaceVariant),
         ],
       ),
     );

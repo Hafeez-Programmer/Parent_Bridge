@@ -23,20 +23,21 @@ class PbButton extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final colors = AppColors.of(context);
     final (bg, fg, borderSide) = switch (variant) {
       PbButtonVariant.primary => (
-          AppColors.lightSecondary,
-          AppColors.lightOnSecondary,
+          colors.secondary,
+          colors.onSecondary,
           BorderSide.none,
         ),
       PbButtonVariant.secondary => (
-          AppColors.lightPrimaryContainer,
-          AppColors.lightOnPrimaryContainer,
-          const BorderSide(color: AppColors.lightOutlineVariant),
+          colors.primaryContainer,
+          colors.onPrimaryContainer,
+          BorderSide(color: colors.outlineVariant),
         ),
       PbButtonVariant.destructive => (
-          AppColors.lightErrorContainer,
-          AppColors.lightOnErrorContainer,
+          colors.errorContainer,
+          colors.onErrorContainer,
           BorderSide.none,
         ),
     };

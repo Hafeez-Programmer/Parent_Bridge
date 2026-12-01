@@ -1,4 +1,4 @@
-import 'package:flutter/foundation.dart';
+import 'package:flutter/material.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 import '../models/parent_bridge_models.dart';
 import '../services/supabase_repository.dart';
@@ -21,6 +21,7 @@ class AppState extends ChangeNotifier {
   bool _announcementAlerts = true;
   bool _absenceAlerts = true;
   bool _resultAlerts = true;
+  bool _isDarkMode = false;
 
   ParentProfile? get profile => _profile;
   List<ChildProfile> get children => List.unmodifiable(_children);
@@ -35,6 +36,8 @@ class AppState extends ChangeNotifier {
   bool get announcementAlerts => _announcementAlerts;
   bool get absenceAlerts => _absenceAlerts;
   bool get resultAlerts => _resultAlerts;
+  bool get isDarkMode => _isDarkMode;
+  ThemeMode get themeMode => _isDarkMode ? ThemeMode.dark : ThemeMode.light;
 
   Future<void> initialize() async {
     if (_repo.currentSession == null) return;
@@ -165,6 +168,17 @@ class AppState extends ChangeNotifier {
 
   void setResultAlerts(bool value) {
     _resultAlerts = value;
+    notifyListeners();
+  }
+
+  void setDarkMode(bool value) {
+    if (_isDarkMode == value) return;
+    _isDarkMode = value;
+    notifyListeners();
+  }
+
+  void toggleTheme() {
+    _isDarkMode = !_isDarkMode;
     notifyListeners();
   }
 }

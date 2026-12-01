@@ -14,6 +14,7 @@ class HomeScreen extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final state = AppStateScope.of(context);
+    final colors = AppColors.of(context);
     final child = state.activeChild;
     final latestAnnouncements = state.announcements.take(2).toList();
 
@@ -30,17 +31,17 @@ class HomeScreen extends StatelessWidget {
             child: Column(
               mainAxisSize: MainAxisSize.min,
               children: [
-                const Icon(Icons.child_care, size: 48, color: AppColors.lightPrimary),
+                Icon(Icons.child_care, size: 48, color: colors.primary),
                 const SizedBox(height: AppSpacing.md),
                 Text(
                   'No child linked yet',
-                  style: AppTypography.titleLg(color: AppColors.lightOnSurface),
+                  style: AppTypography.titleLg(color: colors.onSurface),
                 ),
                 const SizedBox(height: AppSpacing.xs),
                 Text(
                   'Use the link code and roll number from your school to connect your child.',
                   textAlign: TextAlign.center,
-                  style: AppTypography.bodyMd(color: AppColors.lightOnSurfaceVariant),
+                  style: AppTypography.bodyMd(color: colors.onSurfaceVariant),
                 ),
                 const SizedBox(height: AppSpacing.md),
                 PbButton(
@@ -62,21 +63,21 @@ class HomeScreen extends StatelessWidget {
         children: [
           // Child Switcher Card
           PbCard(
-            backgroundColor: AppColors.lightPrimaryContainer,
+            backgroundColor: colors.primaryContainer,
             onTap: () => Navigator.of(context).pushNamed(AppRoutes.childSelector),
             child: Row(
               children: [
                 Container(
                   width: 40,
                   height: 40,
-                  decoration: const BoxDecoration(
-                    color: AppColors.lightPrimary,
+                  decoration: BoxDecoration(
+                    color: colors.primary,
                     shape: BoxShape.circle,
                   ),
                   alignment: Alignment.center,
                   child: Text(
                     child.initial,
-                    style: AppTypography.titleMd(color: AppColors.lightOnPrimary),
+                    style: AppTypography.titleMd(color: colors.onPrimary),
                   ),
                 ),
                 const SizedBox(width: AppSpacing.sm),
@@ -86,19 +87,19 @@ class HomeScreen extends StatelessWidget {
                     children: [
                       Text(
                         '${child.name} · ${child.className}',
-                        style: AppTypography.titleMd(color: AppColors.lightOnPrimaryContainer),
+                        style: AppTypography.titleMd(color: colors.onPrimaryContainer),
                       ),
                       Text(
                         'Roll ${child.rollNumber} · Tap to switch child',
                         style: AppTypography.labelSm(
-                          color: AppColors.lightOnPrimaryContainer.withValues(alpha: 0.8),
+                          color: colors.onPrimaryContainer.withValues(alpha: 0.8),
                           tabular: true,
                         ),
                       ),
                     ],
                   ),
                 ),
-                const Icon(Icons.swap_horiz, color: AppColors.lightOnPrimaryContainer),
+                Icon(Icons.swap_horiz, color: colors.onPrimaryContainer),
               ],
             ),
           ),
@@ -111,7 +112,7 @@ class HomeScreen extends StatelessWidget {
               children: [
                 Expanded(
                   child: PbCard(
-                    backgroundColor: AppColors.successContainer,
+                    backgroundColor: colors.successContainer,
                     onTap: () => onNavigateTab(1),
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
@@ -122,19 +123,19 @@ class HomeScreen extends StatelessWidget {
                           children: [
                             Text(
                               'Attendance',
-                              style: AppTypography.labelMd(color: AppColors.onSuccessContainer),
+                              style: AppTypography.labelMd(color: colors.onSuccessContainer),
                             ),
-                            const Icon(
+                            Icon(
                               Icons.event_available,
                               size: 20,
-                              color: AppColors.onSuccessContainer,
+                              color: colors.onSuccessContainer,
                             ),
                           ],
                         ),
                         const SizedBox(height: AppSpacing.xs),
                         Text(
                           '${child.attendancePercent}%',
-                          style: AppTypography.headlineLg(color: AppColors.onSuccessContainer),
+                          style: AppTypography.headlineLg(color: colors.onSuccessContainer),
                         ),
                       ],
                     ),
@@ -143,7 +144,7 @@ class HomeScreen extends StatelessWidget {
                 const SizedBox(width: AppSpacing.md),
                 Expanded(
                   child: PbCard(
-                    backgroundColor: AppColors.warningContainer,
+                    backgroundColor: colors.warningContainer,
                     onTap: () => onNavigateTab(2),
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
@@ -154,19 +155,19 @@ class HomeScreen extends StatelessWidget {
                           children: [
                             Text(
                               'Last result',
-                              style: AppTypography.labelMd(color: AppColors.onWarningContainer),
+                              style: AppTypography.labelMd(color: colors.onWarningContainer),
                             ),
-                            const Icon(
+                            Icon(
                               Icons.assessment,
                               size: 20,
-                              color: AppColors.onWarningContainer,
+                              color: colors.onWarningContainer,
                             ),
                           ],
                         ),
                         const SizedBox(height: AppSpacing.xs),
                         Text(
                           child.exams.isEmpty ? '—' : '${child.lastResultPercent}%',
-                          style: AppTypography.headlineLg(color: AppColors.onWarningContainer),
+                          style: AppTypography.headlineLg(color: colors.onWarningContainer),
                         ),
                       ],
                     ),
@@ -188,11 +189,11 @@ class HomeScreen extends StatelessWidget {
               children: [
                 Row(
                   children: [
-                    const Icon(Icons.check_circle, color: AppColors.success, size: 22),
+                    Icon(Icons.check_circle, color: colors.success, size: 22),
                     const SizedBox(width: AppSpacing.sm),
                     Text(
                       "Today's status",
-                      style: AppTypography.titleMd(color: AppColors.lightOnSurface),
+                      style: AppTypography.titleMd(color: colors.onSurface),
                     ),
                   ],
                 ),
@@ -208,13 +209,13 @@ class HomeScreen extends StatelessWidget {
             children: [
               Text(
                 'Latest announcements',
-                style: AppTypography.titleLg(color: AppColors.lightOnSurface),
+                style: AppTypography.titleLg(color: colors.onSurface),
               ),
               TextButton(
                 onPressed: () => onNavigateTab(3),
                 child: Text(
                   'See all',
-                  style: AppTypography.labelLg(color: AppColors.lightPrimary),
+                  style: AppTypography.labelLg(color: colors.primary),
                 ),
               ),
             ],
@@ -224,7 +225,7 @@ class HomeScreen extends StatelessWidget {
             PbCard(
               child: Text(
                 'No announcements yet.',
-                style: AppTypography.bodyMd(color: AppColors.lightOnSurfaceVariant),
+                style: AppTypography.bodyMd(color: colors.onSurfaceVariant),
               ),
             )
           else
@@ -249,17 +250,17 @@ class HomeScreen extends StatelessWidget {
                           children: [
                             Text(
                               item.title,
-                              style: AppTypography.titleMd(color: AppColors.lightOnSurface),
+                              style: AppTypography.titleMd(color: colors.onSurface),
                             ),
                             const SizedBox(height: AppSpacing.xs),
                             Text(
                               '${item.audience} · ${item.timeLabel}',
-                              style: AppTypography.labelSm(color: AppColors.lightOnSurfaceVariant),
+                              style: AppTypography.labelSm(color: colors.onSurfaceVariant),
                             ),
                           ],
                         ),
                       ),
-                      const Icon(Icons.chevron_right, color: AppColors.lightOnSurfaceVariant),
+                      Icon(Icons.chevron_right, color: colors.onSurfaceVariant),
                     ],
                   ),
                 ),

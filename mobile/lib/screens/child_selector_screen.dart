@@ -12,6 +12,7 @@ class ChildSelectorScreen extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final state = AppStateScope.of(context);
+    final colors = AppColors.of(context);
     final children = state.children;
 
     return Scaffold(
@@ -28,9 +29,9 @@ class ChildSelectorScreen extends StatelessWidget {
                 padding: const EdgeInsets.only(bottom: AppSpacing.sm),
                 child: PbCard(
                   backgroundColor:
-                      isSelected ? AppColors.lightPrimaryContainer : AppColors.lightSurface,
+                      isSelected ? colors.primaryContainer : colors.surface,
                   borderColor:
-                      isSelected ? AppColors.lightPrimary : AppColors.lightOutlineVariant,
+                      isSelected ? colors.primary : colors.outlineVariant,
                   borderWidth: isSelected ? 2 : 1,
                   onTap: () {
                     state.selectChild(index);
@@ -43,20 +44,20 @@ class ChildSelectorScreen extends StatelessWidget {
                         height: 48,
                         decoration: BoxDecoration(
                           color: isSelected
-                              ? AppColors.lightPrimary
-                              : AppColors.lightSecondaryContainer,
+                              ? colors.primary
+                              : colors.secondaryContainer,
                           shape: BoxShape.circle,
                           border: isSelected
                               ? null
-                              : Border.all(color: AppColors.lightOutlineVariant),
+                              : Border.all(color: colors.outlineVariant),
                         ),
                         alignment: Alignment.center,
                         child: Text(
                           child.initial,
                           style: AppTypography.headlineMd(
                             color: isSelected
-                                ? AppColors.lightOnPrimary
-                                : AppColors.lightOnSecondaryContainer,
+                                ? colors.onPrimary
+                                : colors.onSecondaryContainer,
                           ),
                         ),
                       ),
@@ -69,8 +70,8 @@ class ChildSelectorScreen extends StatelessWidget {
                               child.name,
                               style: AppTypography.titleMd(
                                 color: isSelected
-                                    ? AppColors.lightOnPrimaryContainer
-                                    : AppColors.lightOnSurface,
+                                    ? colors.onPrimaryContainer
+                                    : colors.onSurface,
                               ),
                             ),
                             const SizedBox(height: AppSpacing.xs),
@@ -78,8 +79,8 @@ class ChildSelectorScreen extends StatelessWidget {
                               '${child.className} · Roll ${child.rollNumber}',
                               style: AppTypography.labelMd(
                                 color: isSelected
-                                    ? AppColors.lightOnPrimaryContainer.withValues(alpha: 0.8)
-                                    : AppColors.lightOnSurfaceVariant,
+                                    ? colors.onPrimaryContainer.withValues(alpha: 0.8)
+                                    : colors.onSurfaceVariant,
                                 tabular: true,
                               ),
                             ),
@@ -89,8 +90,8 @@ class ChildSelectorScreen extends StatelessWidget {
                       Icon(
                         isSelected ? Icons.check_circle : Icons.chevron_right,
                         color: isSelected
-                            ? AppColors.lightPrimary
-                            : AppColors.lightOnSurfaceVariant,
+                            ? colors.primary
+                            : colors.onSurfaceVariant,
                       ),
                     ],
                   ),

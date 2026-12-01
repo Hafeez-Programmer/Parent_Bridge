@@ -31,12 +31,13 @@ class PbInputField extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final colors = AppColors.of(context);
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         Text(
           label,
-          style: AppTypography.labelMd(color: AppColors.lightOnSurfaceVariant),
+          style: AppTypography.labelMd(color: colors.onSurfaceVariant),
         ),
         const SizedBox(height: AppSpacing.xs),
         TextFormField(
@@ -46,17 +47,17 @@ class PbInputField extends StatelessWidget {
           textCapitalization: textCapitalization,
           validator: validator,
           style: mono
-              ? AppTypography.monoMd(color: AppColors.lightOnSurface)
-              : AppTypography.bodyMd(color: AppColors.lightOnSurface),
+              ? AppTypography.monoMd(color: colors.onSurface)
+              : AppTypography.bodyMd(color: colors.onSurface),
           decoration: InputDecoration(
             hintText: hintText,
-            hintStyle: AppTypography.bodyMd(color: AppColors.lightOutline),
+            hintStyle: AppTypography.bodyMd(color: colors.outline),
             helperText: helperText,
-            helperStyle: AppTypography.labelSm(color: AppColors.lightOnSurfaceVariant),
+            helperStyle: AppTypography.labelSm(color: colors.onSurfaceVariant),
             filled: true,
-            fillColor: AppColors.lightSurface,
+            fillColor: colors.surface,
             prefixIcon: leadingIcon != null
-                ? Icon(leadingIcon, size: 20, color: AppColors.lightOutline)
+                ? Icon(leadingIcon, size: 20, color: colors.outline)
                 : null,
             contentPadding: const EdgeInsets.symmetric(
               horizontal: AppSpacing.md,
@@ -64,15 +65,15 @@ class PbInputField extends StatelessWidget {
             ),
             border: OutlineInputBorder(
               borderRadius: BorderRadius.circular(AppRadii.base),
-              borderSide: const BorderSide(color: AppColors.lightOutlineVariant),
+              borderSide: BorderSide(color: colors.outlineVariant),
             ),
             enabledBorder: OutlineInputBorder(
               borderRadius: BorderRadius.circular(AppRadii.base),
-              borderSide: const BorderSide(color: AppColors.lightOutlineVariant),
+              borderSide: BorderSide(color: colors.outlineVariant),
             ),
             focusedBorder: OutlineInputBorder(
               borderRadius: BorderRadius.circular(AppRadii.base),
-              borderSide: const BorderSide(color: AppColors.lightPrimary, width: 1.5),
+              borderSide: BorderSide(color: colors.primary, width: 1.5),
             ),
           ),
         ),

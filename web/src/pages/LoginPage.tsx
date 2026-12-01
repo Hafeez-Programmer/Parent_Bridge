@@ -2,6 +2,7 @@ import React, { useEffect, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { Button, Icon, TextInput } from '../components/ui';
 import { useAuth } from '../context/AuthContext';
+import { useTheme } from '../context/ThemeContext';
 import { validatePassword } from '../lib/validation';
 
 const FEATURES = [
@@ -13,6 +14,7 @@ const FEATURES = [
 export const LoginPage: React.FC = () => {
   const navigate = useNavigate();
   const { signIn, sendPasswordReset, profile, loading: authLoading } = useAuth();
+  const { isDark, toggleTheme } = useTheme();
   const [email, setEmail] = useState('sara@school.edu');
   const [password, setPassword] = useState('Teacher@123');
   const [submitting, setSubmitting] = useState(false);
@@ -91,38 +93,47 @@ export const LoginPage: React.FC = () => {
 
   return (
     <main className="min-h-screen bg-light-background text-light-on-background grid grid-cols-1 lg:grid-cols-12">
-      <section className="hidden lg:flex lg:col-span-5 bg-light-primary text-light-on-primary p-gutter-xl flex-col justify-between">
+      <section className="hidden lg:flex lg:col-span-5 bg-light-primary text-light-on-primary dark:bg-dark-primary-container dark:text-dark-on-primary-container p-gutter-xl flex-col justify-between">
         <div className="flex items-center gap-gutter-sm">
-          <div className="w-10 h-10 rounded bg-light-surface text-light-primary flex items-center justify-center">
+          <div className="w-10 h-10 rounded bg-light-surface text-light-primary dark:bg-white dark:text-dark-primary-container flex items-center justify-center">
             <Icon name="school" className="text-headline-md" />
           </div>
-          <span className="font-headline text-headline-md text-light-on-primary">ParentBridge</span>
+          <span className="font-headline text-headline-md text-light-on-primary dark:text-white">ParentBridge</span>
         </div>
 
         <div className="flex flex-col gap-gutter-lg max-w-md">
-          <h1 className="font-headline text-display-md text-light-on-primary text-balance">
+          <h1 className="font-headline text-display-md text-light-on-primary dark:text-white text-balance">
             Keep every parent connected to school life.
           </h1>
-          <p className="font-body text-body-lg text-light-primary-container text-pretty">
+          <p className="font-body text-body-lg text-light-primary-container dark:text-white/85 text-pretty">
             Record daily attendance, publish exam results, and share class announcements in seconds
             from one unified dashboard.
           </p>
           <div className="flex flex-col gap-gutter-sm pt-gutter-sm">
             {FEATURES.map((feat) => (
               <div key={feat} className="flex items-center gap-gutter-sm">
-                <Icon name="check_circle" className="text-title-lg text-light-secondary-container" />
-                <span className="font-body text-body-md text-light-on-primary">{feat}</span>
+                <Icon name="check_circle" className="text-title-lg text-light-secondary-container dark:text-dark-secondary" />
+                <span className="font-body text-body-md text-light-on-primary dark:text-white">{feat}</span>
               </div>
             ))}
           </div>
         </div>
 
-        <p className="font-body text-label-sm text-light-primary-container">
+        <p className="font-body text-label-sm text-light-primary-container dark:text-white/80">
           SMI University · Secure Parent-School Platform
         </p>
       </section>
 
-      <section className="lg:col-span-7 flex items-center justify-center p-gutter-lg lg:p-gutter-xl">
+      <section className="lg:col-span-7 relative flex items-center justify-center p-gutter-lg lg:p-gutter-xl">
+        <button
+          type="button"
+          onClick={toggleTheme}
+          className="absolute top-gutter-lg right-gutter-lg inline-flex items-center justify-center w-9 h-9 rounded border border-light-outline-variant bg-light-surface text-light-on-surface-variant hover:bg-light-surface-container-low transition-colors duration-state-change"
+          aria-label={isDark ? 'Switch to light mode' : 'Switch to dark mode'}
+          title={isDark ? 'Switch to light mode' : 'Switch to dark mode'}
+        >
+          <Icon name={isDark ? 'light_mode' : 'dark_mode'} className="text-title-lg" />
+        </button>
         <div className="w-full max-w-md bg-light-surface border border-light-outline-variant rounded-md p-gutter-xl shadow-sm flex flex-col gap-gutter-lg">
           <div className="flex flex-col gap-gutter-xs">
             <div className="flex items-center gap-gutter-sm lg:hidden mb-2">

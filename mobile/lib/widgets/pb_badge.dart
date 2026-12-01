@@ -33,14 +33,15 @@ class PbBadge extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final colors = AppColors.of(context);
     final (bg, fg) = switch (tone) {
-      PbBadgeTone.success => (AppColors.successContainer, AppColors.onSuccessContainer),
-      PbBadgeTone.warning => (AppColors.warningContainer, AppColors.onWarningContainer),
-      PbBadgeTone.error => (AppColors.lightErrorContainer, AppColors.lightOnErrorContainer),
-      PbBadgeTone.primary => (AppColors.lightPrimaryContainer, AppColors.lightOnPrimaryContainer),
+      PbBadgeTone.success => (colors.successContainer, colors.onSuccessContainer),
+      PbBadgeTone.warning => (colors.warningContainer, colors.onWarningContainer),
+      PbBadgeTone.error => (colors.errorContainer, colors.onErrorContainer),
+      PbBadgeTone.primary => (colors.primaryContainer, colors.onPrimaryContainer),
       PbBadgeTone.secondary => (
-          AppColors.lightSecondaryContainer,
-          AppColors.lightOnSecondaryContainer
+          colors.secondaryContainer,
+          colors.onSecondaryContainer
         ),
     };
 
@@ -71,11 +72,12 @@ class PbUnreadDot extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final colors = AppColors.of(context);
     return Container(
       width: 10,
       height: 10,
       decoration: BoxDecoration(
-        color: unread ? AppColors.lightSecondary : AppColors.lightOutlineVariant,
+        color: unread ? colors.secondary : colors.outlineVariant,
         shape: BoxShape.circle,
       ),
     );

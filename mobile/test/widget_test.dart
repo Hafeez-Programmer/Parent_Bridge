@@ -72,4 +72,26 @@ void main() {
     expect(find.text('Home'), findsWidgets);
     expect(find.text('Ali Khan · Class 8-A'), findsOneWidget);
   });
+
+  testWidgets('ParentBridge toggles dark mode from app bar and settings',
+      (WidgetTester tester) async {
+    final appState = AppState(repository: _FakeSupabaseRepository());
+
+    await tester.pumpWidget(
+      ParentBridgeApp(
+        appState: appState,
+        initialRoute: AppRoutes.login,
+      ),
+    );
+    await tester.pumpAndSettle();
+
+    expect(appState.isDarkMode, isFalse);
+    expect(find.byIcon(Icons.dark_mode_outlined), findsOneWidget);
+
+    await tester.tap(find.byIcon(Icons.dark_mode_outlined));
+    await tester.pumpAndSettle();
+
+    expect(appState.isDarkMode, isTrue);
+    expect(find.byIcon(Icons.light_mode_outlined), findsOneWidget);
+  });
 }

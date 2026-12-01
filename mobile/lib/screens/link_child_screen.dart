@@ -45,6 +45,7 @@ class _LinkChildScreenState extends State<LinkChildScreen> {
   @override
   Widget build(BuildContext context) {
     final state = AppStateScope.of(context);
+    final colors = AppColors.of(context);
 
     return Scaffold(
       appBar: const PbAppBar(title: 'Link Your Child', showBackButton: true),
@@ -56,17 +57,17 @@ class _LinkChildScreenState extends State<LinkChildScreen> {
             children: [
               Text(
                 "Enter the code given by the school to connect your child's profile.",
-                style: AppTypography.bodyMd(color: AppColors.lightOnSurfaceVariant),
+                style: AppTypography.bodyMd(color: colors.onSurfaceVariant),
               ),
               const SizedBox(height: AppSpacing.lg),
               if (state.errorMessage != null) ...[
                 PbCard(
-                  backgroundColor: AppColors.lightErrorContainer,
-                  borderColor: AppColors.lightError,
+                  backgroundColor: colors.errorContainer,
+                  borderColor: colors.error,
                   padding: const EdgeInsets.all(AppSpacing.md),
                   child: Text(
                     state.errorMessage!,
-                    style: AppTypography.bodyMd(color: AppColors.lightOnErrorContainer),
+                    style: AppTypography.bodyMd(color: colors.onErrorContainer),
                   ),
                 ),
                 const SizedBox(height: AppSpacing.md),
@@ -110,11 +111,11 @@ class _LinkChildScreenState extends State<LinkChildScreen> {
               ),
               const SizedBox(height: AppSpacing.lg),
               PbCard(
-                backgroundColor: AppColors.warningContainer,
+                backgroundColor: colors.warningContainer,
                 child: Row(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    const Icon(Icons.help_outline, color: AppColors.onWarningContainer),
+                    Icon(Icons.help_outline, color: colors.onWarningContainer),
                     const SizedBox(width: AppSpacing.sm),
                     Expanded(
                       child: Column(
@@ -122,12 +123,12 @@ class _LinkChildScreenState extends State<LinkChildScreen> {
                         children: [
                           Text(
                             'Code not working?',
-                            style: AppTypography.labelLg(color: AppColors.onWarningContainer),
+                            style: AppTypography.labelLg(color: colors.onWarningContainer),
                           ),
                           const SizedBox(height: AppSpacing.xs),
                           Text(
                             'Contact the school office to request a new parent link code.',
-                            style: AppTypography.bodyMd(color: AppColors.onWarningContainer),
+                            style: AppTypography.bodyMd(color: colors.onWarningContainer),
                           ),
                         ],
                       ),

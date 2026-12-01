@@ -12,6 +12,7 @@ class AnnouncementsScreen extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final state = AppStateScope.of(context);
+    final colors = AppColors.of(context);
     final announcements = state.announcements;
 
     return RefreshIndicator(
@@ -23,7 +24,7 @@ class AnnouncementsScreen extends StatelessWidget {
                 PbCard(
                   child: Text(
                     'No announcements yet.',
-                    style: AppTypography.bodyMd(color: AppColors.lightOnSurfaceVariant),
+                    style: AppTypography.bodyMd(color: colors.onSurfaceVariant),
                   ),
                 ),
               ],
@@ -52,17 +53,17 @@ class AnnouncementsScreen extends StatelessWidget {
                           children: [
                             Text(
                               item.title,
-                              style: AppTypography.titleMd(color: AppColors.lightOnSurface),
+                              style: AppTypography.titleMd(color: colors.onSurface),
                             ),
                             const SizedBox(height: AppSpacing.xs),
                             Text(
                               '${item.audience} · ${item.timeLabel}',
-                              style: AppTypography.labelSm(color: AppColors.lightOnSurfaceVariant),
+                              style: AppTypography.labelSm(color: colors.onSurfaceVariant),
                             ),
                           ],
                         ),
                       ),
-                      const Icon(Icons.chevron_right, color: AppColors.lightOnSurfaceVariant),
+                      Icon(Icons.chevron_right, color: colors.onSurfaceVariant),
                     ],
                   ),
                 );

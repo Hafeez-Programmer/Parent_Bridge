@@ -12,6 +12,7 @@ class ResultDetailScreen extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final colors = AppColors.of(context);
     return Scaffold(
       appBar: PbAppBar(title: exam.title, showBackButton: true),
       body: SafeArea(
@@ -20,14 +21,14 @@ class ResultDetailScreen extends StatelessWidget {
           children: [
             // Total Score Summary
             PbCard(
-              backgroundColor: AppColors.lightPrimaryContainer,
+              backgroundColor: colors.primaryContainer,
               padding: const EdgeInsets.all(AppSpacing.lg),
               child: Column(
                 children: [
                   Text(
                     'Total ${exam.totalObtained} / ${exam.totalMax}',
                     style: AppTypography.headlineMd(
-                      color: AppColors.lightOnPrimaryContainer,
+                      color: colors.onPrimaryContainer,
                       tabular: true,
                     ),
                   ),
@@ -35,7 +36,7 @@ class ResultDetailScreen extends StatelessWidget {
                   Text(
                     '${exam.percentage.toStringAsFixed(1)}% · Grade ${exam.grade}',
                     style: AppTypography.titleMd(
-                      color: AppColors.lightOnPrimaryContainer,
+                      color: colors.onPrimaryContainer,
                       tabular: true,
                     ),
                   ),
@@ -52,7 +53,7 @@ class ResultDetailScreen extends StatelessWidget {
                 children: [
                   Text(
                     'Subject breakdown',
-                    style: AppTypography.titleLg(color: AppColors.lightOnSurface),
+                    style: AppTypography.titleLg(color: colors.onSurface),
                   ),
                   const SizedBox(height: AppSpacing.md),
                   ...exam.subjects.map(
@@ -64,7 +65,7 @@ class ResultDetailScreen extends StatelessWidget {
                             width: 56,
                             child: Text(
                               subj.shortName,
-                              style: AppTypography.labelMd(color: AppColors.lightOnSurface),
+                              style: AppTypography.labelMd(color: colors.onSurface),
                             ),
                           ),
                           const SizedBox(width: AppSpacing.sm),
@@ -72,7 +73,7 @@ class ResultDetailScreen extends StatelessWidget {
                             child: Container(
                               height: 20,
                               decoration: BoxDecoration(
-                                color: AppColors.lightSurfaceContainerLow,
+                                color: colors.surfaceContainerLow,
                                 borderRadius: BorderRadius.circular(AppRadii.sm),
                               ),
                               alignment: Alignment.centerLeft,
@@ -80,7 +81,7 @@ class ResultDetailScreen extends StatelessWidget {
                                 widthFactor: subj.ratio.clamp(0.0, 1.0),
                                 child: Container(
                                   decoration: BoxDecoration(
-                                    color: AppColors.lightSecondary,
+                                    color: colors.secondary,
                                     borderRadius: BorderRadius.circular(AppRadii.sm),
                                   ),
                                 ),
@@ -94,7 +95,7 @@ class ResultDetailScreen extends StatelessWidget {
                               '${subj.obtained}',
                               textAlign: TextAlign.right,
                               style: AppTypography.labelLg(
-                                color: AppColors.lightOnSurface,
+                                color: colors.onSurface,
                                 tabular: true,
                               ),
                             ),
