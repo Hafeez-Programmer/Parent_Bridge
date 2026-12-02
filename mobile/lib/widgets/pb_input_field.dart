@@ -8,6 +8,7 @@ class PbInputField extends StatefulWidget {
     super.key,
     required this.label,
     required this.controller,
+    this.trailingLabel,
     this.hintText,
     this.helperText,
     this.leadingIcon,
@@ -22,6 +23,7 @@ class PbInputField extends StatefulWidget {
 
   final String label;
   final TextEditingController controller;
+  final Widget? trailingLabel;
   final String? hintText;
   final String? helperText;
   final IconData? leadingIcon;
@@ -62,9 +64,15 @@ class _PbInputFieldState extends State<PbInputField> {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        Text(
-          widget.label,
-          style: AppTypography.labelMd(color: colors.onSurfaceVariant),
+        Row(
+          mainAxisAlignment: MainAxisAlignment.spaceBetween,
+          children: [
+            Text(
+              widget.label,
+              style: AppTypography.labelMd(color: colors.onSurfaceVariant),
+            ),
+            if (widget.trailingLabel != null) widget.trailingLabel!,
+          ],
         ),
         const SizedBox(height: AppSpacing.xs),
         TextFormField(
@@ -84,7 +92,9 @@ class _PbInputFieldState extends State<PbInputField> {
             helperStyle: AppTypography.labelSm(color: colors.onSurfaceVariant),
             errorMaxLines: 3,
             filled: true,
-            fillColor: colors.surface,
+            fillColor: colors.isDark
+                ? colors.surfaceContainer
+                : colors.surfaceContainerLow,
             prefixIcon: widget.leadingIcon != null
                 ? Icon(widget.leadingIcon, size: 20, color: colors.outline)
                 : null,
@@ -106,23 +116,23 @@ class _PbInputFieldState extends State<PbInputField> {
               vertical: 14,
             ),
             border: OutlineInputBorder(
-              borderRadius: BorderRadius.circular(AppRadii.base),
+              borderRadius: BorderRadius.circular(AppRadii.lg),
               borderSide: BorderSide(color: colors.outlineVariant),
             ),
             enabledBorder: OutlineInputBorder(
-              borderRadius: BorderRadius.circular(AppRadii.base),
+              borderRadius: BorderRadius.circular(AppRadii.lg),
               borderSide: BorderSide(color: colors.outlineVariant),
             ),
             focusedBorder: OutlineInputBorder(
-              borderRadius: BorderRadius.circular(AppRadii.base),
+              borderRadius: BorderRadius.circular(AppRadii.lg),
               borderSide: BorderSide(color: colors.primary, width: 1.5),
             ),
             errorBorder: OutlineInputBorder(
-              borderRadius: BorderRadius.circular(AppRadii.base),
+              borderRadius: BorderRadius.circular(AppRadii.lg),
               borderSide: BorderSide(color: colors.error),
             ),
             focusedErrorBorder: OutlineInputBorder(
-              borderRadius: BorderRadius.circular(AppRadii.base),
+              borderRadius: BorderRadius.circular(AppRadii.lg),
               borderSide: BorderSide(color: colors.error, width: 1.5),
             ),
           ),

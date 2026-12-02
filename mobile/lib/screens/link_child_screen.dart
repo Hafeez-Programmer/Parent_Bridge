@@ -51,15 +51,61 @@ class _LinkChildScreenState extends State<LinkChildScreen> {
       appBar: const PbAppBar(title: 'Link Your Child', showBackButton: true),
       body: SafeArea(
         child: SingleChildScrollView(
-          padding: const EdgeInsets.all(AppSpacing.lg),
+          padding: const EdgeInsets.all(AppSpacing.md),
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
-              Text(
-                "Enter the code given by the school to connect your child's profile.",
-                style: AppTypography.bodyMd(color: colors.onSurfaceVariant),
+              // School Link Code Banner
+              PbCard(
+                backgroundColor: colors.primaryContainer,
+                borderColor: colors.primaryContainer,
+                padding: const EdgeInsets.all(AppSpacing.md),
+                child: Row(
+                  children: [
+                    Container(
+                      width: 48,
+                      height: 48,
+                      decoration: BoxDecoration(
+                        color: colors.isDark
+                            ? colors.surface
+                            : colors.primary,
+                        borderRadius: BorderRadius.circular(AppRadii.md),
+                      ),
+                      child: Icon(
+                        Icons.qr_code_2,
+                        size: 24,
+                        color: colors.isDark
+                            ? colors.primary
+                            : colors.onPrimary,
+                      ),
+                    ),
+                    const SizedBox(width: AppSpacing.md),
+                    Expanded(
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Text(
+                            'School Link Code',
+                            style: AppTypography.titleMd(
+                              color: colors.onPrimaryContainer,
+                            ),
+                          ),
+                          const SizedBox(height: 2),
+                          Text(
+                            'Enter the code given by your school office.',
+                            style: AppTypography.bodyMd(
+                              color: colors.onPrimaryContainer
+                                  .withValues(alpha: 0.85),
+                            ),
+                          ),
+                        ],
+                      ),
+                    ),
+                  ],
+                ),
               ),
               const SizedBox(height: AppSpacing.lg),
+
               if (state.errorMessage != null) ...[
                 PbCard(
                   backgroundColor: colors.errorContainer,
@@ -72,6 +118,7 @@ class _LinkChildScreenState extends State<LinkChildScreen> {
                 ),
                 const SizedBox(height: AppSpacing.md),
               ],
+
               PbCard(
                 padding: const EdgeInsets.all(AppSpacing.lg),
                 child: Form(
@@ -86,23 +133,26 @@ class _LinkChildScreenState extends State<LinkChildScreen> {
                         helperText: '8-character school link code',
                         textCapitalization: TextCapitalization.characters,
                         mono: true,
-                        validator: (v) =>
-                            (v == null || v.trim().length < 4) ? 'Enter a valid link code' : null,
+                        validator: (v) => (v == null || v.trim().length < 4)
+                            ? 'Enter a valid link code'
+                            : null,
                       ),
                       const SizedBox(height: AppSpacing.md),
                       PbInputField(
                         label: "Child's roll number",
                         controller: _rollController,
                         hintText: 'e.g. 01',
-                        helperText: 'Roll number assigned by the school',
+                        helperText: 'Numeric roll number assigned by the school',
                         keyboardType: TextInputType.text,
                         mono: true,
-                        validator: (v) =>
-                            (v == null || v.trim().isEmpty) ? 'Enter roll number' : null,
+                        validator: (v) => (v == null || v.trim().isEmpty)
+                            ? 'Enter roll number'
+                            : null,
                       ),
-                      const SizedBox(height: AppSpacing.md),
+                      const SizedBox(height: AppSpacing.lg),
                       PbButton(
                         label: state.isLoading ? 'Linking...' : 'Link Child',
+                        icon: Icons.link,
                         onPressed: state.isLoading ? null : _handleLinkChild,
                       ),
                     ],
@@ -110,25 +160,47 @@ class _LinkChildScreenState extends State<LinkChildScreen> {
                 ),
               ),
               const SizedBox(height: AppSpacing.lg),
+
+              // Help Banner
               PbCard(
                 backgroundColor: colors.warningContainer,
+                borderColor: colors.outlineVariant,
+                padding: const EdgeInsets.all(AppSpacing.md),
                 child: Row(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    Icon(Icons.help_outline, color: colors.onWarningContainer),
-                    const SizedBox(width: AppSpacing.sm),
+                    Container(
+                      width: 36,
+                      height: 36,
+                      decoration: BoxDecoration(
+                        color: colors.warning,
+                        shape: BoxShape.circle,
+                      ),
+                      child: Icon(
+                        Icons.help_outline,
+                        size: 18,
+                        color: colors.isDark
+                            ? colors.surface
+                            : AppColors.onWarning,
+                      ),
+                    ),
+                    const SizedBox(width: AppSpacing.sm + 4),
                     Expanded(
                       child: Column(
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
                           Text(
                             'Code not working?',
-                            style: AppTypography.labelLg(color: colors.onWarningContainer),
+                            style: AppTypography.labelLg(
+                              color: colors.onWarningContainer,
+                            ),
                           ),
-                          const SizedBox(height: AppSpacing.xs),
+                          const SizedBox(height: 2),
                           Text(
-                            'Contact the school office to request a new parent link code.',
-                            style: AppTypography.bodyMd(color: colors.onWarningContainer),
+                            'Contact the school office to request a fresh parent link code.',
+                            style: AppTypography.bodyMd(
+                              color: colors.onWarningContainer,
+                            ),
                           ),
                         ],
                       ),

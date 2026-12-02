@@ -6,6 +6,7 @@ import '../screens/attendance_screen.dart';
 import '../screens/child_selector_screen.dart';
 import '../screens/home_screen.dart';
 import '../screens/link_child_screen.dart';
+import '../screens/loading_screen.dart';
 import '../screens/login_screen.dart';
 import '../screens/result_detail_screen.dart';
 import '../screens/results_screen.dart';
@@ -15,6 +16,7 @@ import '../theme/app_typography.dart';
 import '../widgets/pb_widgets.dart';
 
 abstract final class AppRoutes {
+  static const String loading = '/loading';
   static const String login = '/login';
   static const String main = '/main';
   static const String linkChild = '/link-child';
@@ -27,6 +29,8 @@ abstract final class AppRoutes {
 class AppRouter {
   static Route<dynamic> onGenerateRoute(RouteSettings settings) {
     switch (settings.name) {
+      case AppRoutes.loading:
+        return MaterialPageRoute(builder: (_) => const LoadingScreen());
       case AppRoutes.login:
         return MaterialPageRoute(builder: (_) => const LoginScreen());
       case AppRoutes.main:
@@ -105,38 +109,54 @@ class _MainShellScreenState extends State<MainShellScreen> {
             top: BorderSide(color: colors.outlineVariant),
           ),
         ),
-        child: BottomNavigationBar(
-          currentIndex: _currentIndex,
-          onTap: _setTab,
-          type: BottomNavigationBarType.fixed,
-          backgroundColor: colors.surface,
-          elevation: 0,
-          selectedItemColor: colors.secondary,
-          unselectedItemColor: colors.onSurfaceVariant,
-          selectedLabelStyle: AppTypography.labelSm(color: colors.secondary),
-          unselectedLabelStyle: AppTypography.labelSm(color: colors.onSurfaceVariant),
-          items: const [
-            BottomNavigationBarItem(
-              icon: Icon(Icons.home_outlined),
-              activeIcon: Icon(Icons.home),
-              label: 'Home',
-            ),
-            BottomNavigationBarItem(
-              icon: Icon(Icons.event_available_outlined),
-              activeIcon: Icon(Icons.event_available),
-              label: 'Attend.',
-            ),
-            BottomNavigationBarItem(
-              icon: Icon(Icons.assessment_outlined),
-              activeIcon: Icon(Icons.assessment),
-              label: 'Results',
-            ),
-            BottomNavigationBarItem(
-              icon: Icon(Icons.campaign_outlined),
-              activeIcon: Icon(Icons.campaign),
-              label: 'News',
-            ),
-          ],
+        child: NavigationBarTheme(
+          data: NavigationBarThemeData(
+            backgroundColor: colors.surface,
+            indicatorColor: colors.secondaryContainer,
+            elevation: 0,
+            height: 68,
+            labelTextStyle: WidgetStateProperty.resolveWith((states) {
+              final selected = states.contains(WidgetState.selected);
+              return AppTypography.labelSm(
+                color: selected ? colors.secondary : colors.onSurfaceVariant,
+              );
+            }),
+            iconTheme: WidgetStateProperty.resolveWith((states) {
+              final selected = states.contains(WidgetState.selected);
+              return IconThemeData(
+                size: 22,
+                color: selected
+                    ? colors.onSecondaryContainer
+                    : colors.onSurfaceVariant,
+              );
+            }),
+          ),
+          child: NavigationBar(
+            selectedIndex: _currentIndex,
+            onDestinationSelected: _setTab,
+            destinations: const [
+              NavigationDestination(
+                icon: Icon(Icons.home_outlined),
+                selectedIcon: Icon(Icons.home),
+                label: 'Home',
+              ),
+              NavigationDestination(
+                icon: Icon(Icons.event_available_outlined),
+                selectedIcon: Icon(Icons.event_available),
+                label: 'Attend.',
+              ),
+              NavigationDestination(
+                icon: Icon(Icons.assessment_outlined),
+                selectedIcon: Icon(Icons.assessment),
+                label: 'Results',
+              ),
+              NavigationDestination(
+                icon: Icon(Icons.campaign_outlined),
+                selectedIcon: Icon(Icons.campaign),
+                label: 'News',
+              ),
+            ],
+          ),
         ),
       ),
     );

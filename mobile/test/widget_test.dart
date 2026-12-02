@@ -90,14 +90,40 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(find.text('ParentBridge'), findsOneWidget);
-    expect(find.text('Parent Portal'), findsOneWidget);
+    expect(find.text('Parent App'), findsOneWidget);
 
     await tester.enterText(find.byType(TextFormField).last, 'Password@1');
-    await tester.tap(find.text('Login'));
+    await tester.tap(find.text('Sign in to ParentBridge'));
     await tester.pumpAndSettle();
 
     expect(find.text('Home'), findsWidgets);
-    expect(find.text('Ali Khan · Class 8-A'), findsOneWidget);
+    expect(find.text('Ali Khan'), findsOneWidget);
+    expect(find.text('Class 8-A · Roll 01'), findsOneWidget);
+    await tester.pumpWidget(const SizedBox.shrink());
+    appState.dispose();
+  });
+
+  testWidgets('LoadingScreen renders brand mark and navigates to Login when signed out',
+      (WidgetTester tester) async {
+    final appState = AppState(repository: _FakeSupabaseRepository());
+
+    await tester.pumpWidget(
+      ParentBridgeApp(
+        appState: appState,
+        initialRoute: AppRoutes.loading,
+      ),
+    );
+    await tester.pump();
+
+    expect(find.text('ParentBridge'), findsOneWidget);
+    expect(find.text('Connecting parents, teachers & schools'), findsOneWidget);
+    expect(find.text('Syncing student updates'), findsOneWidget);
+    expect(find.text('Continue to Portal'), findsOneWidget);
+
+    await tester.pump(const Duration(milliseconds: 1500));
+    await tester.pumpAndSettle();
+
+    expect(find.text('Welcome back'), findsOneWidget);
     await tester.pumpWidget(const SizedBox.shrink());
     appState.dispose();
   });
@@ -159,10 +185,10 @@ void main() {
 
     // Enter weak password and tap Login -> stays on LoginScreen with checklist
     await tester.enterText(find.byType(TextFormField).last, 'weak');
-    await tester.tap(find.text('Login'));
+    await tester.tap(find.text('Sign in to ParentBridge'));
     await tester.pumpAndSettle();
 
-    expect(find.text('Parent Portal'), findsOneWidget);
+    expect(find.text('Parent App'), findsOneWidget);
     expect(find.text('6–15 characters'), findsOneWidget);
     expect(find.text('At least 1 uppercase letter (A-Z)'), findsOneWidget);
   });
@@ -183,18 +209,18 @@ void main() {
     await tester.pumpAndSettle();
 
     await tester.enterText(find.byType(TextFormField).last, 'Password@1');
-    await tester.tap(find.text('Login'));
+    await tester.tap(find.text('Sign in to ParentBridge'));
     await tester.pumpAndSettle();
 
     expect(appState.hasSession, isTrue);
-    expect(find.text('Ali Khan · Class 8-A'), findsOneWidget);
+    expect(find.text('Ali Khan'), findsOneWidget);
 
     await tester.pump(const Duration(seconds: 6));
     await tester.pumpAndSettle();
 
     expect(appState.hasSession, isFalse);
     expect(appState.sessionExpired, isTrue);
-    expect(find.text('Parent Portal'), findsOneWidget);
+    expect(find.text('Parent App'), findsOneWidget);
     expect(
       find.text('Session timed out after 30 minutes of inactivity. Please sign in again.'),
       findsOneWidget,

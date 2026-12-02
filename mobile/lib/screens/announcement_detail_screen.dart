@@ -17,39 +17,47 @@ class AnnouncementDetailScreen extends StatelessWidget {
       appBar: const PbAppBar(title: 'Announcement', showBackButton: true),
       body: SafeArea(
         child: ListView(
-          padding: const EdgeInsets.all(AppSpacing.lg),
+          padding: const EdgeInsets.all(AppSpacing.md),
           children: [
-            Text(
-              announcement.title,
-              style: AppTypography.headlineMd(color: colors.onSurface),
-            ),
-            const SizedBox(height: AppSpacing.sm),
-            Wrap(
-              spacing: AppSpacing.sm,
-              crossAxisAlignment: WrapCrossAlignment.center,
-              children: [
-                PbBadge(label: announcement.audience, tone: PbBadgeTone.primary),
-                Text(
-                  announcement.postedAt,
-                  style: AppTypography.labelSm(
-                    color: colors.onSurfaceVariant,
-                    tabular: true,
-                  ),
-                ),
-              ],
-            ),
-            const SizedBox(height: AppSpacing.lg),
             PbCard(
               padding: const EdgeInsets.all(AppSpacing.lg),
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
+                  Row(
+                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                    children: [
+                      PbBadge(
+                        label: announcement.audience,
+                        tone: PbBadgeTone.primary,
+                      ),
+                      const SizedBox(width: AppSpacing.sm),
+                      Flexible(
+                        child: Text(
+                          announcement.postedAt,
+                          style: AppTypography.labelSm(
+                            color: colors.onSurfaceVariant,
+                            tabular: true,
+                          ),
+                          overflow: TextOverflow.ellipsis,
+                        ),
+                      ),
+                    ],
+                  ),
+                  const SizedBox(height: AppSpacing.md),
+                  Text(
+                    announcement.title,
+                    style: AppTypography.headlineMd(color: colors.onSurface),
+                  ),
+                  const SizedBox(height: AppSpacing.md),
                   for (var i = 0; i < announcement.paragraphs.length; i++) ...[
                     Text(
                       announcement.paragraphs[i],
                       style: i == 0
                           ? AppTypography.bodyLg(color: colors.onSurface)
-                          : AppTypography.bodyMd(color: colors.onSurfaceVariant),
+                          : AppTypography.bodyMd(
+                              color: colors.onSurfaceVariant,
+                            ),
                     ),
                     if (i < announcement.paragraphs.length - 1)
                       const SizedBox(height: AppSpacing.md),
@@ -57,7 +65,7 @@ class AnnouncementDetailScreen extends StatelessWidget {
                 ],
               ),
             ),
-            const SizedBox(height: AppSpacing.lg),
+            const SizedBox(height: AppSpacing.md),
             PbCard(
               backgroundColor: colors.surfaceContainerLow,
               padding: const EdgeInsets.symmetric(
@@ -67,14 +75,33 @@ class AnnouncementDetailScreen extends StatelessWidget {
               child: Row(
                 mainAxisAlignment: MainAxisAlignment.spaceBetween,
                 children: [
-                  Text(
-                    'Posted by: ${announcement.postedBy}',
-                    style: AppTypography.labelMd(color: colors.onSurfaceVariant),
+                  Row(
+                    children: [
+                      Container(
+                        width: 32,
+                        height: 32,
+                        decoration: BoxDecoration(
+                          color: colors.primaryContainer,
+                          shape: BoxShape.circle,
+                        ),
+                        child: Icon(
+                          Icons.verified_user_outlined,
+                          size: 16,
+                          color: colors.onPrimaryContainer,
+                        ),
+                      ),
+                      const SizedBox(width: AppSpacing.sm),
+                      Text(
+                        'Posted by: ${announcement.postedBy}',
+                        style: AppTypography.labelMd(
+                          color: colors.onSurfaceVariant,
+                        ),
+                      ),
+                    ],
                   ),
-                  Icon(
-                    Icons.verified_user_outlined,
-                    size: 20,
-                    color: colors.onSurfaceVariant,
+                  Text(
+                    'Official',
+                    style: AppTypography.labelSm(color: colors.secondary),
                   ),
                 ],
               ),

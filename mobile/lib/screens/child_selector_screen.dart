@@ -21,6 +21,11 @@ class ChildSelectorScreen extends StatelessWidget {
         child: ListView(
           padding: const EdgeInsets.all(AppSpacing.md),
           children: [
+            Text(
+              'Select a student profile to view attendance and results.',
+              style: AppTypography.bodyMd(color: colors.onSurfaceVariant),
+            ),
+            const SizedBox(height: AppSpacing.md),
             ...List.generate(children.length, (index) {
               final child = children[index];
               final isSelected = index == state.selectedChildIndex;
@@ -44,7 +49,9 @@ class ChildSelectorScreen extends StatelessWidget {
                         height: 48,
                         decoration: BoxDecoration(
                           color: isSelected
-                              ? colors.primary
+                              ? (colors.isDark
+                                  ? colors.surface
+                                  : colors.primary)
                               : colors.secondaryContainer,
                           shape: BoxShape.circle,
                           border: isSelected
@@ -56,7 +63,9 @@ class ChildSelectorScreen extends StatelessWidget {
                           child.initial,
                           style: AppTypography.headlineMd(
                             color: isSelected
-                                ? colors.onPrimary
+                                ? (colors.isDark
+                                    ? colors.primary
+                                    : colors.onPrimary)
                                 : colors.onSecondaryContainer,
                           ),
                         ),
@@ -66,20 +75,53 @@ class ChildSelectorScreen extends StatelessWidget {
                         child: Column(
                           crossAxisAlignment: CrossAxisAlignment.start,
                           children: [
-                            Text(
-                              child.name,
-                              style: AppTypography.titleMd(
-                                color: isSelected
-                                    ? colors.onPrimaryContainer
-                                    : colors.onSurface,
-                              ),
+                            Row(
+                              children: [
+                                Flexible(
+                                  child: Text(
+                                    child.name,
+                                    style: AppTypography.titleMd(
+                                      color: isSelected
+                                          ? colors.onPrimaryContainer
+                                          : colors.onSurface,
+                                    ),
+                                    overflow: TextOverflow.ellipsis,
+                                  ),
+                                ),
+                                if (isSelected) ...[
+                                  const SizedBox(width: AppSpacing.xs),
+                                  Container(
+                                    padding: const EdgeInsets.symmetric(
+                                      horizontal: AppSpacing.sm,
+                                      vertical: 2,
+                                    ),
+                                    decoration: BoxDecoration(
+                                      color: colors.isDark
+                                          ? colors.surface
+                                          : colors.primary,
+                                      borderRadius: BorderRadius.circular(
+                                        AppRadii.full,
+                                      ),
+                                    ),
+                                    child: Text(
+                                      'Active',
+                                      style: AppTypography.labelSm(
+                                        color: colors.isDark
+                                            ? colors.primary
+                                            : colors.onPrimary,
+                                      ),
+                                    ),
+                                  ),
+                                ],
+                              ],
                             ),
                             const SizedBox(height: AppSpacing.xs),
                             Text(
                               '${child.className} · Roll ${child.rollNumber}',
                               style: AppTypography.labelMd(
                                 color: isSelected
-                                    ? colors.onPrimaryContainer.withValues(alpha: 0.8)
+                                    ? colors.onPrimaryContainer
+                                        .withValues(alpha: 0.85)
                                     : colors.onSurfaceVariant,
                                 tabular: true,
                               ),
@@ -90,7 +132,9 @@ class ChildSelectorScreen extends StatelessWidget {
                       Icon(
                         isSelected ? Icons.check_circle : Icons.chevron_right,
                         color: isSelected
-                            ? colors.primary
+                            ? (colors.isDark
+                                ? colors.onPrimaryContainer
+                                : colors.primary)
                             : colors.onSurfaceVariant,
                       ),
                     ],
@@ -99,11 +143,25 @@ class ChildSelectorScreen extends StatelessWidget {
               );
             }),
             const SizedBox(height: AppSpacing.sm),
-            PbButton(
-              label: 'Link another child',
-              icon: Icons.person_add,
-              variant: PbButtonVariant.secondary,
-              onPressed: () => Navigator.of(context).pushNamed(AppRoutes.linkChild),
+            SizedBox(
+              height: 48,
+              child: OutlinedButton.icon(
+                onPressed: () =>
+                    Navigator.of(context).pushNamed(AppRoutes.linkChild),
+                style: OutlinedButton.styleFrom(
+                  backgroundColor: colors.surface,
+                  foregroundColor: colors.primary,
+                  side: BorderSide(color: colors.primary),
+                  shape: RoundedRectangleBorder(
+                    borderRadius: BorderRadius.circular(AppRadii.lg),
+                  ),
+                ),
+                icon: const Icon(Icons.person_add),
+                label: Text(
+                  'Link another child',
+                  style: AppTypography.labelLg(color: colors.primary),
+                ),
+              ),
             ),
           ],
         ),

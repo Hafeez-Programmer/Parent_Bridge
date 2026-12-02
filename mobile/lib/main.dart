@@ -14,8 +14,6 @@ Future<void> main() async {
   );
 
   final appState = AppState();
-  await appState.initialize();
-
   runApp(ParentBridgeApp(appState: appState));
 }
 
@@ -76,8 +74,7 @@ class _ParentBridgeAppState extends State<ParentBridgeApp> with WidgetsBindingOb
 
   @override
   Widget build(BuildContext context) {
-    final route = widget.initialRoute ??
-        (_appState.hasSession ? AppRoutes.main : AppRoutes.login);
+    final route = widget.initialRoute ?? AppRoutes.loading;
 
     return AppStateScope(
       state: _appState,

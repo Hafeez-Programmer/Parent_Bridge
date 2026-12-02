@@ -23,7 +23,7 @@ class PbCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final colors = AppColors.of(context);
-    final borderRadius = BorderRadius.circular(AppRadii.md);
+    final borderRadius = BorderRadius.circular(AppRadii.lg);
 
     return Material(
       color: backgroundColor ?? colors.surface,

@@ -47,7 +47,8 @@ class HomeScreen extends StatelessWidget {
                 PbButton(
                   label: 'Link your child',
                   icon: Icons.person_add,
-                  onPressed: () => Navigator.of(context).pushNamed(AppRoutes.linkChild),
+                  onPressed: () =>
+                      Navigator.of(context).pushNamed(AppRoutes.linkChild),
                 ),
               ],
             ),
@@ -56,165 +57,253 @@ class HomeScreen extends StatelessWidget {
       );
     }
 
+    final heroBg = colors.isDark ? colors.primaryContainer : colors.primary;
+    final heroFg = colors.isDark ? colors.onPrimaryContainer : colors.onPrimary;
+    final latestExam = child.exams.isNotEmpty ? child.exams.first : null;
+
     return RefreshIndicator(
       onRefresh: state.refreshDashboard,
       child: ListView(
         padding: const EdgeInsets.all(AppSpacing.md),
         children: [
-          // Child Switcher Card
+          // Solid Primary Child Switcher Card
           PbCard(
-            backgroundColor: colors.primaryContainer,
-            onTap: () => Navigator.of(context).pushNamed(AppRoutes.childSelector),
+            backgroundColor: heroBg,
+            borderColor: heroBg,
+            padding: const EdgeInsets.all(AppSpacing.md),
+            onTap: () =>
+                Navigator.of(context).pushNamed(AppRoutes.childSelector),
             child: Row(
               children: [
                 Container(
-                  width: 40,
-                  height: 40,
+                  width: 48,
+                  height: 48,
                   decoration: BoxDecoration(
-                    color: colors.primary,
+                    color: colors.surface,
                     shape: BoxShape.circle,
                   ),
                   alignment: Alignment.center,
                   child: Text(
                     child.initial,
-                    style: AppTypography.titleMd(color: colors.onPrimary),
+                    style: AppTypography.headlineMd(
+                      color: colors.isDark
+                          ? colors.primary
+                          : AppColors.lightPrimary,
+                    ),
                   ),
                 ),
-                const SizedBox(width: AppSpacing.sm),
+                const SizedBox(width: AppSpacing.md),
                 Expanded(
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
                       Text(
-                        '${child.name} · ${child.className}',
-                        style: AppTypography.titleMd(color: colors.onPrimaryContainer),
+                        child.name,
+                        style: AppTypography.titleLg(color: heroFg),
                       ),
+                      const SizedBox(height: 2),
                       Text(
-                        'Roll ${child.rollNumber} · Tap to switch child',
-                        style: AppTypography.labelSm(
-                          color: colors.onPrimaryContainer.withValues(alpha: 0.8),
+                        '${child.className} · Roll ${child.rollNumber}',
+                        style: AppTypography.labelMd(
+                          color: heroFg.withValues(alpha: 0.85),
                           tabular: true,
                         ),
                       ),
                     ],
                   ),
                 ),
-                Icon(Icons.swap_horiz, color: colors.onPrimaryContainer),
+                Container(
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: AppSpacing.sm + 4,
+                    vertical: AppSpacing.xs + 2,
+                  ),
+                  decoration: BoxDecoration(
+                    color: heroFg.withValues(alpha: 0.18),
+                    borderRadius: BorderRadius.circular(AppRadii.full),
+                  ),
+                  child: Row(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      Text(
+                        'Switch',
+                        style: AppTypography.labelMd(color: heroFg),
+                      ),
+                      const SizedBox(width: 2),
+                      Icon(Icons.expand_more, size: 16, color: heroFg),
+                    ],
+                  ),
+                ),
               ],
             ),
           ),
           const SizedBox(height: AppSpacing.md),
 
-          // KPI Metric Row
-          IntrinsicHeight(
-            child: Row(
-              crossAxisAlignment: CrossAxisAlignment.stretch,
-              children: [
-                Expanded(
-                  child: PbCard(
-                    backgroundColor: colors.successContainer,
-                    onTap: () => onNavigateTab(1),
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                      children: [
-                        Row(
-                          mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                          children: [
-                            Text(
-                              'Attendance',
-                              style: AppTypography.labelMd(color: colors.onSuccessContainer),
+          // 2-Column Bento KPI Cards
+          Row(
+            children: [
+              Expanded(
+                child: PbCard(
+                  padding: const EdgeInsets.all(AppSpacing.md),
+                  onTap: () => onNavigateTab(1),
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Row(
+                        mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                        children: [
+                          Container(
+                            width: 40,
+                            height: 40,
+                            decoration: BoxDecoration(
+                              color: colors.successContainer,
+                              borderRadius: BorderRadius.circular(AppRadii.md),
                             ),
-                            Icon(
-                              Icons.event_available,
+                            child: Icon(
+                              Icons.check_circle,
                               size: 20,
                               color: colors.onSuccessContainer,
                             ),
-                          ],
+                          ),
+                          Icon(
+                            Icons.arrow_outward,
+                            size: 18,
+                            color: colors.onSurfaceVariant,
+                          ),
+                        ],
+                      ),
+                      const SizedBox(height: AppSpacing.md),
+                      Text(
+                        '${child.attendancePercent}%',
+                        style: AppTypography.headlineLg(
+                          color: colors.onSurface,
+                          tabular: true,
                         ),
-                        const SizedBox(height: AppSpacing.xs),
-                        Text(
-                          '${child.attendancePercent}%',
-                          style: AppTypography.headlineLg(color: colors.onSuccessContainer),
+                      ),
+                      const SizedBox(height: 2),
+                      Text(
+                        'Attendance',
+                        style: AppTypography.labelMd(
+                          color: colors.onSurfaceVariant,
                         ),
-                      ],
-                    ),
+                      ),
+                    ],
                   ),
                 ),
-                const SizedBox(width: AppSpacing.md),
-                Expanded(
-                  child: PbCard(
-                    backgroundColor: colors.warningContainer,
-                    onTap: () => onNavigateTab(2),
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                      children: [
-                        Row(
-                          mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                          children: [
-                            Text(
-                              'Last result',
-                              style: AppTypography.labelMd(color: colors.onWarningContainer),
+              ),
+              const SizedBox(width: AppSpacing.md),
+              Expanded(
+                child: PbCard(
+                  padding: const EdgeInsets.all(AppSpacing.md),
+                  onTap: () => onNavigateTab(2),
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Row(
+                        mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                        children: [
+                          Container(
+                            width: 40,
+                            height: 40,
+                            decoration: BoxDecoration(
+                              color: colors.lavenderContainer,
+                              borderRadius: BorderRadius.circular(AppRadii.md),
                             ),
-                            Icon(
-                              Icons.assessment,
+                            child: Icon(
+                              Icons.school,
                               size: 20,
-                              color: colors.onWarningContainer,
+                              color: colors.onLavenderContainer,
                             ),
-                          ],
+                          ),
+                          Icon(
+                            Icons.arrow_outward,
+                            size: 18,
+                            color: colors.onSurfaceVariant,
+                          ),
+                        ],
+                      ),
+                      const SizedBox(height: AppSpacing.md),
+                      Text(
+                        latestExam != null
+                            ? '${latestExam.percentage.toStringAsFixed(0)}%'
+                            : '--',
+                        style: AppTypography.headlineLg(
+                          color: colors.onSurface,
+                          tabular: true,
                         ),
-                        const SizedBox(height: AppSpacing.xs),
-                        Text(
-                          child.exams.isEmpty ? '—' : '${child.lastResultPercent}%',
-                          style: AppTypography.headlineLg(color: colors.onWarningContainer),
+                      ),
+                      const SizedBox(height: 2),
+                      Text(
+                        latestExam != null
+                            ? 'Last result · ${latestExam.grade}'
+                            : 'Last result · --',
+                        style: AppTypography.labelMd(
+                          color: colors.onSurfaceVariant,
                         ),
-                      ],
-                    ),
+                      ),
+                    ],
                   ),
                 ),
-              ],
-            ),
+              ),
+            ],
           ),
           const SizedBox(height: AppSpacing.md),
 
-          // Today's Status Banner
+          // Today's Attendance Status Card
           PbCard(
-            padding: const EdgeInsets.symmetric(
-              horizontal: AppSpacing.md,
-              vertical: AppSpacing.sm + 4,
-            ),
+            padding: const EdgeInsets.all(AppSpacing.md),
+            onTap: () => onNavigateTab(1),
             child: Row(
-              mainAxisAlignment: MainAxisAlignment.spaceBetween,
               children: [
-                Row(
-                  children: [
-                    Icon(Icons.check_circle, color: colors.success, size: 22),
-                    const SizedBox(width: AppSpacing.sm),
-                    Text(
-                      "Today's status",
-                      style: AppTypography.titleMd(color: colors.onSurface),
-                    ),
-                  ],
+                Container(
+                  width: 40,
+                  height: 40,
+                  decoration: BoxDecoration(
+                    color: colors.successContainer,
+                    borderRadius: BorderRadius.circular(AppRadii.md),
+                  ),
+                  child: Icon(
+                    Icons.event_available,
+                    size: 20,
+                    color: colors.onSuccessContainer,
+                  ),
+                ),
+                const SizedBox(width: AppSpacing.sm + 4),
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(
+                        "Today's attendance",
+                        style: AppTypography.titleMd(color: colors.onSurface),
+                      ),
+                      const SizedBox(height: 2),
+                      Text(
+                        'Daily status for ${child.name}',
+                        style: AppTypography.labelSm(
+                          color: colors.onSurfaceVariant,
+                        ),
+                      ),
+                    ],
+                  ),
                 ),
                 PbBadge.attendance(child.todayStatus),
               ],
             ),
           ),
-          const SizedBox(height: AppSpacing.md),
+          const SizedBox(height: AppSpacing.lg),
 
-          // Latest Announcements
+          // Recent Announcements Header
           Row(
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: [
               Text(
-                'Latest announcements',
+                'Recent announcements',
                 style: AppTypography.titleLg(color: colors.onSurface),
               ),
               TextButton(
                 onPressed: () => onNavigateTab(3),
                 child: Text(
-                  'See all',
+                  'View all',
                   style: AppTypography.labelLg(color: colors.primary),
                 ),
               ),
@@ -229,8 +318,18 @@ class HomeScreen extends StatelessWidget {
               ),
             )
           else
-            ...latestAnnouncements.map(
-              (item) => Padding(
+            ...List.generate(latestAnnouncements.length, (idx) {
+              final item = latestAnnouncements[idx];
+              final isPrimaryTone = idx.isOdd;
+              final tileBg = isPrimaryTone
+                  ? colors.primaryContainer
+                  : colors.secondaryContainer;
+              final tileFg = isPrimaryTone
+                  ? colors.onPrimaryContainer
+                  : colors.onSecondaryContainer;
+              final icon = isPrimaryTone ? Icons.calendar_month : Icons.groups;
+
+              return Padding(
                 padding: const EdgeInsets.only(bottom: AppSpacing.sm),
                 child: PbCard(
                   onTap: () {
@@ -242,30 +341,56 @@ class HomeScreen extends StatelessWidget {
                   },
                   child: Row(
                     children: [
-                      PbUnreadDot(unread: item.unread),
-                      const SizedBox(width: AppSpacing.sm),
+                      Container(
+                        width: 40,
+                        height: 40,
+                        decoration: BoxDecoration(
+                          color: tileBg,
+                          borderRadius: BorderRadius.circular(AppRadii.md),
+                        ),
+                        child: Icon(icon, size: 20, color: tileFg),
+                      ),
+                      const SizedBox(width: AppSpacing.sm + 4),
                       Expanded(
                         child: Column(
                           crossAxisAlignment: CrossAxisAlignment.start,
                           children: [
-                            Text(
-                              item.title,
-                              style: AppTypography.titleMd(color: colors.onSurface),
+                            Row(
+                              children: [
+                                if (item.unread) ...[
+                                  const PbUnreadDot(unread: true),
+                                  const SizedBox(width: AppSpacing.xs),
+                                ],
+                                Expanded(
+                                  child: Text(
+                                    item.title,
+                                    style: AppTypography.titleMd(
+                                      color: colors.onSurface,
+                                    ),
+                                    overflow: TextOverflow.ellipsis,
+                                  ),
+                                ),
+                              ],
                             ),
-                            const SizedBox(height: AppSpacing.xs),
+                            const SizedBox(height: 2),
                             Text(
                               '${item.audience} · ${item.timeLabel}',
-                              style: AppTypography.labelSm(color: colors.onSurfaceVariant),
+                              style: AppTypography.labelSm(
+                                color: colors.onSurfaceVariant,
+                              ),
                             ),
                           ],
                         ),
                       ),
-                      Icon(Icons.chevron_right, color: colors.onSurfaceVariant),
+                      Icon(
+                        Icons.chevron_right,
+                        color: colors.onSurfaceVariant,
+                      ),
                     ],
                   ),
                 ),
-              ),
-            ),
+              );
+            }),
         ],
       ),
     );

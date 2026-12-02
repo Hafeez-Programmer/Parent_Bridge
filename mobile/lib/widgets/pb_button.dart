@@ -12,6 +12,7 @@ class PbButton extends StatelessWidget {
     required this.onPressed,
     this.variant = PbButtonVariant.primary,
     this.icon,
+    this.trailingIcon,
     this.fullWidth = true,
   });
 
@@ -19,6 +20,7 @@ class PbButton extends StatelessWidget {
   final VoidCallback? onPressed;
   final PbButtonVariant variant;
   final IconData? icon;
+  final IconData? trailingIcon;
   final bool fullWidth;
 
   @override
@@ -51,6 +53,10 @@ class PbButton extends StatelessWidget {
           const SizedBox(width: AppSpacing.sm),
         ],
         Text(label, style: AppTypography.labelLg(color: fg)),
+        if (trailingIcon != null) ...[
+          const SizedBox(width: AppSpacing.xs),
+          Icon(trailingIcon, size: 18, color: fg),
+        ],
       ],
     );
 
@@ -69,7 +75,7 @@ class PbButton extends StatelessWidget {
             vertical: AppSpacing.sm,
           ),
           shape: RoundedRectangleBorder(
-            borderRadius: BorderRadius.circular(AppRadii.base),
+            borderRadius: BorderRadius.circular(AppRadii.lg),
             side: borderSide,
           ),
         ),
