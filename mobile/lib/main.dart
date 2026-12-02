@@ -29,19 +29,45 @@ class ParentBridgeApp extends StatefulWidget {
   State<ParentBridgeApp> createState() => _ParentBridgeAppState();
 }
 
-class _ParentBridgeAppState extends State<ParentBridgeApp> {
+class _ParentBridgeAppState extends State<ParentBridgeApp> with WidgetsBindingObserver {
   late final AppState _appState;
   late final bool _ownsState;
+  final GlobalKey<NavigatorState> _navigatorKey = GlobalKey<NavigatorState>();
+  bool _redirectingToLogin = false;
 
   @override
   void initState() {
     super.initState();
     _ownsState = widget.appState == null;
     _appState = widget.appState ?? AppState();
+    WidgetsBinding.instance.addObserver(this);
+    _appState.addListener(_handleAppStateChange);
+  }
+
+  void _handleAppStateChange() {
+    if (_appState.sessionExpired && !_redirectingToLogin) {
+      _redirectingToLogin = true;
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        _redirectingToLogin = false;
+        _navigatorKey.currentState?.pushNamedAndRemoveUntil(
+          AppRoutes.login,
+          (route) => false,
+        );
+      });
+    }
+  }
+
+  @override
+  void didChangeAppLifecycleState(AppLifecycleState state) {
+    if (state == AppLifecycleState.resumed) {
+      _appState.checkSessionTimeout();
+    }
   }
 
   @override
   void dispose() {
+    WidgetsBinding.instance.removeObserver(this);
+    _appState.removeListener(_handleAppStateChange);
     if (_ownsState) {
       _appState.dispose();
     }
@@ -58,14 +84,19 @@ class _ParentBridgeAppState extends State<ParentBridgeApp> {
       child: ListenableBuilder(
         listenable: _appState,
         builder: (context, _) {
-          return MaterialApp(
-            title: 'ParentBridge',
-            debugShowCheckedModeBanner: false,
-            theme: AppTheme.light,
-            darkTheme: AppTheme.dark,
-            themeMode: _appState.themeMode,
-            initialRoute: route,
-            onGenerateRoute: AppRouter.onGenerateRoute,
+          return Listener(
+            behavior: HitTestBehavior.translucent,
+            onPointerDown: (_) => _appState.recordActivity(),
+            child: MaterialApp(
+              navigatorKey: _navigatorKey,
+              title: 'ParentBridge',
+              debugShowCheckedModeBanner: false,
+              theme: AppTheme.light,
+              darkTheme: AppTheme.dark,
+              themeMode: _appState.themeMode,
+              initialRoute: route,
+              onGenerateRoute: AppRouter.onGenerateRoute,
+            ),
           );
         },
       ),

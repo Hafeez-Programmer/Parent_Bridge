@@ -124,13 +124,14 @@ class _LoginScreenState extends State<LoginScreen> {
                     style: AppTypography.bodyMd(color: colors.onSurfaceVariant),
                   ),
                   const SizedBox(height: AppSpacing.lg),
-                  if (state.errorMessage != null) ...[
+                  if (state.errorMessage != null || state.sessionExpired) ...[
                     PbCard(
                       backgroundColor: colors.errorContainer,
                       borderColor: colors.error,
                       padding: const EdgeInsets.all(AppSpacing.md),
                       child: Text(
-                        state.errorMessage!,
+                        state.errorMessage ??
+                            'Session timed out after 30 minutes of inactivity. Please sign in again.',
                         style: AppTypography.bodyMd(color: colors.onErrorContainer),
                       ),
                     ),

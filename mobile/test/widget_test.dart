@@ -6,24 +6,46 @@ import 'package:parent_bridge/navigation/app_router.dart';
 import 'package:parent_bridge/services/supabase_repository.dart';
 import 'package:parent_bridge/state/app_state.dart';
 import 'package:parent_bridge/utils/password_validator.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 
 class _FakeSupabaseRepository extends SupabaseRepository {
+  bool _signedIn = false;
+
   @override
-  Session? get currentSession => null;
+  Session? get currentSession => _signedIn
+      ? Session(
+          accessToken: 'fake-token',
+          tokenType: 'bearer',
+          user: const User(
+            id: 'p1',
+            appMetadata: {},
+            userMetadata: {},
+            aud: 'authenticated',
+            createdAt: '2026-01-01T00:00:00Z',
+          ),
+        )
+      : null;
 
   @override
   Future<ParentProfile> signIn({
     required String email,
     required String password,
-  }) async =>
-      const ParentProfile(
-        id: 'p1',
-        fullName: 'Nadia Raza',
-        email: 'nadia@mail.com',
-        role: 'parent',
-        isActive: true,
-      );
+  }) async {
+    _signedIn = true;
+    return const ParentProfile(
+      id: 'p1',
+      fullName: 'Nadia Raza',
+      email: 'nadia@mail.com',
+      role: 'parent',
+      isActive: true,
+    );
+  }
+
+  @override
+  Future<void> signOut() async {
+    _signedIn = false;
+  }
 
   @override
   Future<List<ChildProfile>> fetchLinkedChildren() async => const [
@@ -51,6 +73,10 @@ class _FakeSupabaseRepository extends SupabaseRepository {
 }
 
 void main() {
+  setUp(() {
+    SharedPreferences.setMockInitialValues({});
+  });
+
   testWidgets('ParentBridge signs in via repository and navigates to Home',
       (WidgetTester tester) async {
     final appState = AppState(repository: _FakeSupabaseRepository());
@@ -72,6 +98,8 @@ void main() {
 
     expect(find.text('Home'), findsWidgets);
     expect(find.text('Ali Khan · Class 8-A'), findsOneWidget);
+    await tester.pumpWidget(const SizedBox.shrink());
+    appState.dispose();
   });
 
   testWidgets('ParentBridge toggles dark mode from app bar and settings',
@@ -137,5 +165,40 @@ void main() {
     expect(find.text('Parent Portal'), findsOneWidget);
     expect(find.text('6–15 characters'), findsOneWidget);
     expect(find.text('At least 1 uppercase letter (A-Z)'), findsOneWidget);
+  });
+
+  testWidgets('Session times out after inactivity and returns to LoginScreen',
+      (WidgetTester tester) async {
+    final appState = AppState(
+      repository: _FakeSupabaseRepository(),
+      sessionTimeout: const Duration(seconds: 5),
+    );
+
+    await tester.pumpWidget(
+      ParentBridgeApp(
+        appState: appState,
+        initialRoute: AppRoutes.login,
+      ),
+    );
+    await tester.pumpAndSettle();
+
+    await tester.enterText(find.byType(TextFormField).last, 'Password@1');
+    await tester.tap(find.text('Login'));
+    await tester.pumpAndSettle();
+
+    expect(appState.hasSession, isTrue);
+    expect(find.text('Ali Khan · Class 8-A'), findsOneWidget);
+
+    await tester.pump(const Duration(seconds: 6));
+    await tester.pumpAndSettle();
+
+    expect(appState.hasSession, isFalse);
+    expect(appState.sessionExpired, isTrue);
+    expect(find.text('Parent Portal'), findsOneWidget);
+    expect(
+      find.text('Session timed out after 30 minutes of inactivity. Please sign in again.'),
+      findsOneWidget,
+    );
+    appState.dispose();
   });
 }

@@ -13,7 +13,14 @@ const FEATURES = [
 
 export const LoginPage: React.FC = () => {
   const navigate = useNavigate();
-  const { signIn, sendPasswordReset, profile, loading: authLoading } = useAuth();
+  const {
+    signIn,
+    sendPasswordReset,
+    profile,
+    loading: authLoading,
+    sessionExpiredMessage,
+    clearSessionExpiredMessage,
+  } = useAuth();
   const { isDark, toggleTheme } = useTheme();
   const [email, setEmail] = useState('sara@school.edu');
   const [password, setPassword] = useState('Teacher@123');
@@ -38,6 +45,7 @@ export const LoginPage: React.FC = () => {
     e.preventDefault();
     setError(null);
     setInfoMessage(null);
+    clearSessionExpiredMessage();
     setTouchedPassword(true);
 
     if (!passwordValidation.valid) {
@@ -148,12 +156,12 @@ export const LoginPage: React.FC = () => {
             </p>
           </div>
 
-          {error && (
+          {(error || sessionExpiredMessage) && (
             <div
               role="alert"
               className="rounded border border-light-error bg-error-container px-3.5 py-2.5 font-body text-body-md text-on-error-container"
             >
-              {error}
+              {error ?? sessionExpiredMessage}
             </div>
           )}
 
