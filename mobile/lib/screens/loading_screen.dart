@@ -10,7 +10,7 @@ import '../theme/app_typography.dart';
 class LoadingScreen extends StatefulWidget {
   const LoadingScreen({
     super.key,
-    this.autoNavigateDelay = const Duration(milliseconds: 1400),
+    this.autoNavigateDelay = const Duration(milliseconds: 2200),
   });
 
   final Duration autoNavigateDelay;
@@ -46,22 +46,33 @@ class _LoadingScreenState extends State<LoadingScreen>
     super.didChangeDependencies();
     if (_initializedStarted) return;
     _initializedStarted = true;
-    _bootstrapAndNavigate();
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (mounted) {
+        _bootstrapAndNavigate();
+      }
+    });
   }
 
   Future<void> _bootstrapAndNavigate() async {
     final appState = AppStateScope.of(context);
-    final minDelay = widget.autoNavigateDelay > Duration.zero
-        ? Future<void>.delayed(widget.autoNavigateDelay)
-        : Future<void>.value();
+    final delayCompleter = Completer<void>();
+    if (widget.autoNavigateDelay > Duration.zero) {
+      _autoTimer = Timer(widget.autoNavigateDelay, () {
+        if (!delayCompleter.isCompleted) {
+          delayCompleter.complete();
+        }
+      });
+    } else {
+      delayCompleter.complete();
+    }
 
     try {
       await Future.wait([
         appState.initialize(),
-        minDelay,
+        delayCompleter.future,
       ]);
     } catch (_) {
-      await minDelay;
+      await delayCompleter.future;
     }
 
     if (!mounted || _navigated) return;

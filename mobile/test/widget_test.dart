@@ -120,7 +120,7 @@ void main() {
     expect(find.text('Syncing student updates'), findsOneWidget);
     expect(find.text('Continue to Portal'), findsOneWidget);
 
-    await tester.pump(const Duration(milliseconds: 1500));
+    await tester.pump(const Duration(milliseconds: 2300));
     await tester.pumpAndSettle();
 
     expect(find.text('Welcome back'), findsOneWidget);

@@ -92,6 +92,9 @@ class _ParentBridgeAppState extends State<ParentBridgeApp> with WidgetsBindingOb
               darkTheme: AppTheme.dark,
               themeMode: _appState.themeMode,
               initialRoute: route,
+              onGenerateInitialRoutes: (initialRoute) => [
+                AppRouter.onGenerateRoute(RouteSettings(name: initialRoute)),
+              ],
               onGenerateRoute: AppRouter.onGenerateRoute,
             ),
           );

@@ -103,33 +103,40 @@ class _LoginScreenState extends State<LoginScreen> {
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     Row(
-                      mainAxisAlignment: MainAxisAlignment.spaceBetween,
                       children: [
-                        Row(
-                          children: [
-                            Container(
-                              width: 36,
-                              height: 36,
-                              decoration: BoxDecoration(
-                                color: colors.surface,
-                                borderRadius: BorderRadius.circular(AppRadii.md),
+                        Expanded(
+                          child: Row(
+                            children: [
+                              Container(
+                                width: 36,
+                                height: 36,
+                                decoration: BoxDecoration(
+                                  color: colors.surface,
+                                  borderRadius:
+                                      BorderRadius.circular(AppRadii.md),
+                                ),
+                                child: Icon(
+                                  Icons.school,
+                                  size: 20,
+                                  color: colors.isDark
+                                      ? colors.primary
+                                      : AppColors.lightPrimary,
+                                ),
                               ),
-                              child: Icon(
-                                Icons.school,
-                                size: 20,
-                                color: colors.isDark
-                                    ? colors.primary
-                                    : AppColors.lightPrimary,
+                              const SizedBox(width: AppSpacing.sm),
+                              Flexible(
+                                child: Text(
+                                  'ParentBridge',
+                                  overflow: TextOverflow.ellipsis,
+                                  style: AppTypography.titleLg(color: headerFg),
+                                ),
                               ),
-                            ),
-                            const SizedBox(width: AppSpacing.sm),
-                            Text(
-                              'ParentBridge',
-                              style: AppTypography.titleLg(color: headerFg),
-                            ),
-                          ],
+                            ],
+                          ),
                         ),
+                        const SizedBox(width: AppSpacing.sm),
                         Row(
+                          mainAxisSize: MainAxisSize.min,
                           children: [
                             Container(
                               padding: const EdgeInsets.symmetric(
@@ -149,6 +156,12 @@ class _LoginScreenState extends State<LoginScreen> {
                             const SizedBox(width: AppSpacing.xs),
                             IconButton(
                               onPressed: state.toggleTheme,
+                              padding: EdgeInsets.zero,
+                              constraints: const BoxConstraints(
+                                minWidth: 36,
+                                minHeight: 36,
+                              ),
+                              visualDensity: VisualDensity.compact,
                               tooltip: state.isDarkMode
                                   ? 'Switch to light mode'
                                   : 'Switch to dark mode',
