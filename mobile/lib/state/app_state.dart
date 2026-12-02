@@ -30,9 +30,7 @@ class AppState extends ChangeNotifier {
   bool _isLoading = false;
   String? _errorMessage;
 
-  bool _announcementAlerts = true;
-  bool _absenceAlerts = true;
-  bool _resultAlerts = true;
+  bool _notificationsEnabled = true;
   bool _isDarkMode = false;
 
   ParentProfile? get profile => _profile;
@@ -45,9 +43,7 @@ class AppState extends ChangeNotifier {
   String? get errorMessage => _errorMessage;
   bool get hasSession => _repo.currentSession != null;
 
-  bool get announcementAlerts => _announcementAlerts;
-  bool get absenceAlerts => _absenceAlerts;
-  bool get resultAlerts => _resultAlerts;
+  bool get notificationsEnabled => _notificationsEnabled;
   bool get isDarkMode => _isDarkMode;
   ThemeMode get themeMode => _isDarkMode ? ThemeMode.dark : ThemeMode.light;
   bool get sessionExpired => _sessionExpired;
@@ -271,18 +267,9 @@ class AppState extends ChangeNotifier {
     notifyListeners();
   }
 
-  void setAnnouncementAlerts(bool value) {
-    _announcementAlerts = value;
-    notifyListeners();
-  }
-
-  void setAbsenceAlerts(bool value) {
-    _absenceAlerts = value;
-    notifyListeners();
-  }
-
-  void setResultAlerts(bool value) {
-    _resultAlerts = value;
+  void setNotificationsEnabled(bool value) {
+    if (_notificationsEnabled == value) return;
+    _notificationsEnabled = value;
     notifyListeners();
   }
 

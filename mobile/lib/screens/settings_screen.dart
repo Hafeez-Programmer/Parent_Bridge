@@ -63,31 +63,17 @@ class SettingsScreen extends StatelessWidget {
             ),
             const SizedBox(height: AppSpacing.lg),
 
-            // Appearance Toggle
+            // Preferences Toggles
             _ToggleRow(
-              label: 'Dark mode',
+              label: 'Dark / Light mode',
               value: state.isDarkMode,
               onChanged: state.setDarkMode,
             ),
-            const SizedBox(height: AppSpacing.lg),
-
-            // Notification Toggles
-            _ToggleRow(
-              label: 'Announcements alerts',
-              value: state.announcementAlerts,
-              onChanged: state.setAnnouncementAlerts,
-            ),
             const SizedBox(height: AppSpacing.sm),
             _ToggleRow(
-              label: 'Absence alerts',
-              value: state.absenceAlerts,
-              onChanged: state.setAbsenceAlerts,
-            ),
-            const SizedBox(height: AppSpacing.sm),
-            _ToggleRow(
-              label: 'Result alerts',
-              value: state.resultAlerts,
-              onChanged: state.setResultAlerts,
+              label: 'Notifications',
+              value: state.notificationsEnabled,
+              onChanged: state.setNotificationsEnabled,
             ),
             const SizedBox(height: AppSpacing.lg),
 
