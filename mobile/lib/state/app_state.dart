@@ -3,17 +3,20 @@ import 'package:flutter/material.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 import '../models/parent_bridge_models.dart';
+import '../services/push_notification_service.dart';
 import '../services/supabase_repository.dart';
 
 class AppState extends ChangeNotifier {
   AppState({
     SupabaseRepository? repository,
+    this.pushService,
     this.sessionTimeout = const Duration(minutes: 30),
   }) : _repo = repository ?? SupabaseRepository();
 
   static const String _lastActivityKey = 'pb_last_activity_ms';
 
   final SupabaseRepository _repo;
+  final PushNotificationService? pushService;
   final Duration sessionTimeout;
 
   Timer? _inactivityTimer;
@@ -65,6 +68,7 @@ class AppState extends ChangeNotifier {
 
     _markActive(persist: true);
     await refreshDashboard();
+    await syncPushToken();
   }
 
   Future<bool> signIn({
@@ -80,6 +84,7 @@ class AppState extends ChangeNotifier {
       _profile = await _repo.signIn(email: email, password: password);
       _markActive(persist: true);
       await _loadDashboardData();
+      await syncPushToken();
       _isLoading = false;
       notifyListeners();
       return true;
@@ -163,6 +168,11 @@ class AppState extends ChangeNotifier {
     _lastActivityAt = null;
     _lastPersistedAt = null;
     await _clearPersistedActivity();
+    try {
+      await _repo.updateFcmToken(null);
+    } catch (_) {
+      // Best-effort token cleanup before signing out.
+    }
     await _repo.signOut();
     _profile = null;
     _children = [];
@@ -267,10 +277,29 @@ class AppState extends ChangeNotifier {
     notifyListeners();
   }
 
+  Future<void> syncPushToken([String? explicitToken]) async {
+    if (_repo.currentSession == null) return;
+    try {
+      if (!_notificationsEnabled) {
+        await _repo.updateFcmToken(null);
+        return;
+      }
+      final token = explicitToken ?? await pushService?.getToken();
+      debugPrint('FCM token resolved: ${token != null && token.isNotEmpty ? "yes (${token.length} chars)" : "null"}');
+      if (token != null && token.isNotEmpty) {
+        await _repo.updateFcmToken(token);
+        debugPrint('FCM token saved to Supabase profiles');
+      }
+    } catch (e) {
+      debugPrint('syncPushToken error: $e');
+    }
+  }
+
   void setNotificationsEnabled(bool value) {
     if (_notificationsEnabled == value) return;
     _notificationsEnabled = value;
     notifyListeners();
+    unawaited(syncPushToken());
   }
 
   void setDarkMode(bool value) {

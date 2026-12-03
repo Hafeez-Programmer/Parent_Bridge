@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 import 'config/supabase_config.dart';
 import 'navigation/app_router.dart';
+import 'services/push_notification_service.dart';
 import 'state/app_state.dart';
 import 'state/app_state_scope.dart';
 import 'theme/app_theme.dart';
@@ -13,14 +14,31 @@ Future<void> main() async {
     publishableKey: SupabaseConfig.publishableKey,
   );
 
-  final appState = AppState();
-  runApp(ParentBridgeApp(appState: appState));
+  final pushService = PushNotificationService();
+  await pushService.initialize();
+
+  final appState = AppState(pushService: pushService);
+  pushService.isNotificationsEnabled = () => appState.notificationsEnabled;
+  pushService.onTokenChanged = (token) => appState.syncPushToken(token);
+  pushService.onForegroundNotification = () async {
+    if (appState.hasSession) {
+      await appState.refreshDashboard();
+    }
+  };
+
+  runApp(ParentBridgeApp(appState: appState, pushService: pushService));
 }
 
 class ParentBridgeApp extends StatefulWidget {
-  const ParentBridgeApp({super.key, this.appState, this.initialRoute});
+  const ParentBridgeApp({
+    super.key,
+    this.appState,
+    this.pushService,
+    this.initialRoute,
+  });
 
   final AppState? appState;
+  final PushNotificationService? pushService;
   final String? initialRoute;
 
   @override
@@ -40,6 +58,21 @@ class _ParentBridgeAppState extends State<ParentBridgeApp> with WidgetsBindingOb
     _appState = widget.appState ?? AppState();
     WidgetsBinding.instance.addObserver(this);
     _appState.addListener(_handleAppStateChange);
+    widget.pushService?.onNotificationOpened = _handleNotificationOpened;
+  }
+
+  void _handleNotificationOpened(String? type) {
+    if (!_appState.hasSession) return;
+    final tabIndex = switch (type) {
+      'announcement' => 3,
+      'marks' || 'result' => 2,
+      _ => 0,
+    };
+    _navigatorKey.currentState?.pushNamedAndRemoveUntil(
+      AppRoutes.main,
+      (route) => false,
+      arguments: tabIndex,
+    );
   }
 
   void _handleAppStateChange() {

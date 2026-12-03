@@ -53,6 +53,15 @@ class SupabaseRepository {
     await _client.auth.updateUser(UserAttributes(password: newPassword));
   }
 
+  Future<void> updateFcmToken(String? token) async {
+    final userId = _client.auth.currentUser?.id;
+    if (userId == null) return;
+    await _client
+        .from('profiles')
+        .update({'fcm_token': token})
+        .eq('id', userId);
+  }
+
   Future<ParentProfile> fetchParentProfile() async {
     final userId = _client.auth.currentUser?.id;
     if (userId == null) {

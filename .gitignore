@@ -1,0 +1,6 @@
+# Firebase Admin SDK service account credentials (never commit)
+*firebase-adminsdk*.json
+*service-account*.json
+
+# Supabase CLI temp state
+supabase/.temp/
