@@ -7,6 +7,8 @@ import { LoginPage } from './pages/LoginPage';
 import { AdminOverviewPage } from './pages/admin/AdminOverviewPage';
 import { AdminUsersPage } from './pages/admin/AdminUsersPage';
 import { AdminAddEditUserPage } from './pages/admin/AdminAddEditUserPage';
+import { AdminParentsPage } from './pages/admin/AdminParentsPage';
+import { AdminTeachersClassesPage } from './pages/admin/AdminTeachersClassesPage';
 import { AdminClassesSubjectsPage } from './pages/admin/AdminClassesSubjectsPage';
 import { AdminStudentsPage } from './pages/admin/AdminStudentsPage';
 import { AdminAddStudentPage } from './pages/admin/AdminAddStudentPage';
@@ -23,6 +25,8 @@ import { TeacherReportsPage } from './pages/teacher/TeacherReportsPage';
 const ADMIN_NAV: NavItem[] = [
   { to: '/admin/overview', label: 'Overview', icon: 'dashboard' },
   { to: '/admin/users', label: 'Users', icon: 'group' },
+  { to: '/admin/parents', label: 'Parents', icon: 'family_restroom' },
+  { to: '/admin/teachers-classes', label: 'Teachers & Classes', icon: 'co_present' },
   { to: '/admin/classes-subjects', label: 'Classes & Subjects', icon: 'menu_book' },
   { to: '/admin/students', label: 'Students', icon: 'badge' },
   { to: '/admin/announcements', label: 'Announcements', icon: 'campaign' },
@@ -85,6 +89,8 @@ export function App() {
             <Route path="overview" element={<AdminOverviewPage />} />
             <Route path="users" element={<AdminUsersPage />} />
             <Route path="users/new" element={<AdminAddEditUserPage />} />
+            <Route path="parents" element={<AdminParentsPage />} />
+            <Route path="teachers-classes" element={<AdminTeachersClassesPage />} />
             <Route path="classes-subjects" element={<AdminClassesSubjectsPage />} />
             <Route path="students" element={<AdminStudentsPage />} />
             <Route path="students/new" element={<AdminAddStudentPage />} />
