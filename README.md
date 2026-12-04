@@ -36,6 +36,8 @@ Schools often rely on fragmented channels—paper diaries, spreadsheets, and ad-
 ### School Administrator (Web — `/admin/*`)
 - **School Overview:** Monitor live KPIs for total students, teachers, linked parents, and today's attendance percentage, plus recent activity feed and quick actions.
 - **User Management:** Create, search, filter, and edit **Teacher** and **Parent** accounts (`AdminUsersPage`, `AdminAddEditUserPage`), including active/inactive status control.
+- **Parents & Linked Children:** View every parent account, inspect which children are connected (`parent_students`), disconnect links, or connect additional students (`AdminParentsPage`).
+- **Teachers & Classes:** Switch between **By Teacher** and **By Class** views to see class assignments (`classes.teacher_id`), assign/reassign teachers, or unassign classes (`AdminTeachersClassesPage`).
 - **Classes & Subjects:** Configure academic classes/sections, assign class teachers, and manage subjects.
 - **Student Enrollment & Parent Link Codes:** Enroll students with roll numbers and generate unique 8-character **Parent Link Codes** (`K7P2M9QX`) that parents use to securely claim their child in the mobile app.
 - **School-Wide Announcements & Reports:** Publish announcements targeted to all parents or specific classes, and review school-wide attendance and academic reports.
@@ -48,12 +50,13 @@ Schools often rely on fragmented channels—paper diaries, spreadsheets, and ad-
 - **Class Announcements & Reports:** Post class-targeted updates and review class-level attendance/performance summaries.
 
 ### Parent (Mobile — Flutter App)
+- **Animated Startup Loading Screen:** Branded `LoadingScreen` initializes Supabase/Firebase, checks session validity, and routes to Home or Login.
 - **Parent-Only Sign-In:** Authenticate with email/password. Staff accounts (`admin` / `teacher`) are automatically blocked from the mobile app and directed to the web portal; inactive accounts are prevented from signing in.
 - **Multi-Child Linking & Switching:** Link one or more children via **Roll Number + 8-character Link Code** (`LinkChildScreen`), and switch active child context anytime (`ChildSelectorScreen`).
 - **Home Dashboard:** At-a-glance summary of the active child's attendance percentage, latest published exam score, today's attendance status banner, and recent announcements.
-- **Attendance Tracker:** Full daily attendance log with status badges (`Present`, `Absent`, `Late`, `Leave`) and overall attendance percentage.
-- **Exam Results & Subject Breakdown:** View published exam cards and tap into `ResultDetailScreen` for subject-by-subject marks, percentages, and grades.
-- **Announcements & Settings:** Read full school/class announcements (`AnnouncementDetailScreen`), manage notification toggles (announcements, absence alerts, result alerts), update password, or sign out (`SettingsScreen`).
+- **Attendance Tracker:** Circular progress summary, tonal Present/Absent/Late breakdown, and daily attendance log with status badges.
+- **Exam Results & Subject Breakdown:** Filter by term/subject, view aggregate scorecards, and tap into `ResultDetailScreen` for subject-by-subject bars, percentages, and grades.
+- **Announcements & Push Notifications:** Read school/class announcements (`AnnouncementDetailScreen`), receive real-time **FCM push notifications** triggered from Supabase for new announcements, updated marks, and published results, toggle notifications or Dark/Light mode in `SettingsScreen`, or sign out.
 
 ---
 
@@ -65,6 +68,7 @@ Schools often rely on fragmented channels—paper diaries, spreadsheets, and ad-
 | **Mobile Backend SDK** | `supabase_flutter` | `^2.18.3` | Auth, PostgREST queries, session persistence |
 | **Mobile Typography** | `google_fonts` | `^9.0.0` | `Red Hat Display`, `Radio Canada Big`, `Spline Sans Mono` |
 | **Mobile State** | `ChangeNotifier` + `InheritedNotifier` | `AppState` / `AppStateScope` | Lightweight reactive state management |
+| **Push Notifications** | Firebase Cloud Messaging + Local Notifications | `firebase_core`, `firebase_messaging`, `flutter_local_notifications` | Android/iOS FCM token sync & heads-up alerts |
 | **Web Framework** | React + TypeScript | React `^19.3.1`, TS `~7.0.2` | Admin & Teacher web portal |
 | **Web Build & Lint** | Vite + Oxlint | Vite `^8.3.6`, Oxlint `^1.90.0` | Fast HMR dev server, production bundling, linting |
 | **Web Routing** | `react-router-dom` | `^7.18.7` | Role-guarded `/admin/*` and `/teacher/*` routes |
@@ -97,10 +101,14 @@ Parent_Bridge/
 │       │   └── app_router.dart        # Named routes & MainShellScreen (4-tab bottom nav)
 │       ├── screens/                   # Login, Home, Attendance, Results, Announcements, Link Child, etc.
 │       ├── services/
+│       │   ├── push_notification_service.dart  # FCM & local notification handler
 │       │   └── supabase_repository.dart
 │       ├── state/                     # AppState & AppStateScope
-│       ├── theme/                     # AppColors, AppTypography, AppTheme
+│       ├── theme/                     # AppColors (Light & Dark), AppTypography, AppTheme
 │       └── widgets/                   # Reusable PbAppBar, PbBadge, PbButton, PbCard, PbInputField
+├── supabase/                          # Supabase Backend Automation
+│   ├── functions/send-push-notification/index.ts  # FCM HTTP v1 Edge Function
+│   └── migrations/20261202_push_notifications.sql # pg_net triggers on announcements, results & exams
 └── web/                               # React + TypeScript Admin & Teacher Web Portal
     ├── package.json
     ├── tailwind.config.js             # Stitch color, typography, spacing & motion tokens
@@ -116,7 +124,7 @@ Parent_Bridge/
         │   └── ui/                    # Badge, Button, DataTable, FormFields, MetricCard, PageHeader
         └── pages/
             ├── LoginPage.tsx
-            ├── admin/                 # Overview, Users, Classes & Subjects, Students, Add Student, Announcements, Reports
+            ├── admin/                 # Overview, Users, Parents, Teachers & Classes, Classes & Subjects, Students, Announcements, Reports
             └── teacher/               # Dashboard, Mark Attendance, Attendance History, Exams & Results, Enter Results, Announcements, Reports
 ```
 
@@ -209,15 +217,25 @@ All screenshots below are rendered directly from the **Google Stitch** UI specif
 
 ### Mobile App (Parent Portal — Flutter)
 
-| 1. Login | 2. Home | 3. Attendance |
+| 0. Loading | 1. Login | 2. Home |
 | :---: | :---: | :---: |
-| ![Mobile Login](docs/screenshots/mobile/01_login.png) | ![Mobile Home](docs/screenshots/mobile/02_home.png) | ![Mobile Attendance](docs/screenshots/mobile/03_attendance.png) |
-| Parent sign-in with email & password | Active child card, attendance & result KPIs, latest news | Daily attendance log with semantic status pills |
+| ![Mobile Loading](docs/screenshots/mobile/00_loading.png) | ![Mobile Login](docs/screenshots/mobile/01_login.png) | ![Mobile Home](docs/screenshots/mobile/02_home.png) |
+| Animated brand mark & session bootstrap | Hero header sign-in with inline password reset | Active child switcher, Bento KPIs & recent updates |
 
-| 4. Results | 5. Announcements | 6. Link Child |
+| 3. Attendance | 4. Results | 5. Announcements |
 | :---: | :---: | :---: |
-| ![Mobile Results](docs/screenshots/mobile/04_results.png) | ![Mobile Announcements](docs/screenshots/mobile/05_announcements.png) | ![Mobile Link Child](docs/screenshots/mobile/06_link_child.png) |
-| Published exam cards with grades & percentages | School & class-targeted announcement feed | Claim student via Roll Number + 8-char Link Code |
+| ![Mobile Attendance](docs/screenshots/mobile/03_attendance.png) | ![Mobile Results](docs/screenshots/mobile/04_results.png) | ![Mobile Announcements](docs/screenshots/mobile/05_announcements.png) |
+| Circular progress hero & tonal Present/Absent/Late tiles | Term/subject filters, aggregate banner & progress bars | Filterable announcement feed with unread indicators |
+
+| 6. Link Child | 7. Child Selector | 8. Result Detail |
+| :---: | :---: | :---: |
+| ![Mobile Link Child](docs/screenshots/mobile/06_link_child.png) | ![Mobile Child Selector](docs/screenshots/mobile/07_child_selector.png) | ![Mobile Result Detail](docs/screenshots/mobile/08_result_detail.png) |
+| Claim student via Roll Number + 8-char Link Code | Switch active student profile or link another child | Full exam scorecard, subject bars & Download/Share |
+
+| 9. Announcement Detail | 10. Settings | |
+| :---: | :---: | :---: |
+| ![Mobile Announcement Detail](docs/screenshots/mobile/09_announcement_detail.png) | ![Mobile Settings](docs/screenshots/mobile/10_settings.png) | |
+| Full notice body with official verified footer | Dark/Light mode & notification toggles, account links | |
 
 ---
 
@@ -230,10 +248,15 @@ All screenshots below are rendered directly from the **Google Stitch** UI specif
 | ![Web Login](docs/screenshots/web/01_login.png) | ![Admin Overview](docs/screenshots/web/02_admin_overview.png) |
 | Split-screen Cobalt Blue brand panel + centered auth card | School-wide KPIs, recent activity feed, and quick actions |
 
-| Admin — Users (`1280×1088`) | Admin — Students (`1280×1088`) |
+| Admin — Users (`1280×1088`) | Admin — Parents (`1280×1088`) |
 | :---: | :---: |
-| ![Admin Users](docs/screenshots/web/03_admin_users.png) | ![Admin Students](docs/screenshots/web/04_admin_students.png) |
-| Staff & parent directory with role/status badges | Student roster with roll numbers & link-code status |
+| ![Admin Users](docs/screenshots/web/03_admin_users.png) | ![Admin Parents](docs/screenshots/web/09_admin_parents.png) |
+| Staff & parent directory with role/status badges | Parent-child connection management with Disconnect & Connect Child |
+
+| Admin — Teachers & Classes (`1280×1088`) | Admin — Students (`1280×1088`) |
+| :---: | :---: |
+| ![Admin Teachers and Classes](docs/screenshots/web/10_admin_teachers_classes.png) | ![Admin Students](docs/screenshots/web/04_admin_students.png) |
+| By-Teacher & By-Class views to assign, reassign, or unassign classes | Student roster with roll numbers & link-code status |
 
 | Admin — Add Student (`1280×1088`) |
 | :---: |
